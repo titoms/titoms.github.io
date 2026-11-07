@@ -1,0 +1,91 @@
+---
+title: "Sécuriser les agents de code IA : une checklist pratique de durcissement"
+metaTitle: "Checklist de sécurité pour agents de code IA : isolation et permissions"
+description: "Une checklist outil-agnostique pour durcir des agents de code IA : isolation filesystem, processus et réseau, moindre privilège, gestion des credentials, accès MCP, et ce que prouve vraiment un test de confinement réussi."
+publishedAt: 2026-11-07
+tags: ["Agents IA", "Sécurité", "Isolation", "Permissions"]
+language: "fr"
+category: "ai-agents"
+faqs:
+  - question: "Un fichier de configuration ou une base dédiée suffisent-ils à isoler un agent ?"
+    answer: "Non. Cela réduit une source d'héritage indésirable, mais l'isolation de configuration n'est qu'une des six catégories détaillées ci-dessous. Ce n'est pas, en soi, une frontière de sandbox système."
+  - question: "Cette checklist ne s'applique-t-elle qu'à OpenCode ?"
+    answer: "Non. Elle est écrite pour être outil-agnostique. Le cas OpenCode n'est qu'un point de données ; les catégories (filesystem, processus, réseau, credentials, outils, permissions) s'appliquent à Claude Code, Codex et tout autre agent de code disposant d'un accès shell et fichiers."
+  - question: "Que prouve réellement un test de confinement qui passe ?"
+    answer: "Qu'une tentative d'évasion précise a été bloquée dans un environnement précis. Cela ne prouve pas une sécurité générale, et ne couvre pas automatiquement un nouveau provider, une nouvelle version de CLI, un nouveau plugin ou un autre système d'exploitation."
+---
+
+Un assistant IA conversationnel qui rédige du texte est une surface à faible risque. Un agent de code avec accès shell et filesystem n'est pas dans la même catégorie de risque, parce qu'il peut lire, écrire et exécuter, souvent avec les permissions et variables d'environnement que son processus se trouve hériter. Traiter les deux de la même manière est l'erreur de sécurité la plus fréquente que je rencontre.
+
+Ceci est une checklist, pas un argumentaire produit. Elle est organisée autour de six catégories d'isolation, parce que les confondre est précisément ce qui fait croire qu'un seul réglage suffit à rendre un agent « sandboxé » alors que ce n'est pas le cas.
+
+## Pourquoi les agents de code sont une catégorie de risque différente
+
+Le pire cas pour un assistant conversationnel est une mauvaise réponse. Le pire cas pour un agent de code est une mauvaise réponse avec un terminal : une lecture de fichier non prévue, une commande destructrice, un credential exfiltré via un appel d'outil, une dépendance tirée d'une source inattendue. L'accès qui rend un agent utile — lire votre dépôt, lancer vos tests, appeler vos outils — est le même accès qui le rend dangereux s'il est mal configuré. Le durcir signifie être explicite sur ce qu'il peut atteindre, pas supposer qu'un défaut raisonnable s'en est déjà occupé.
+
+## Six catégories d'isolation, pas une seule
+
+La tentation est de traiter « l'isolation » comme une seule case à cocher. Ce n'en est pas une. Chaque catégorie ci-dessous échoue indépendamment des autres, et un réglage solide dans l'une ne compense pas une faiblesse dans une autre.
+
+### 1. Isolation de configuration
+
+L'agent charge-t-il seulement la configuration que vous avez prévue, ou fusionne-t-il aussi des réglages globaux, distants, organisationnels ou mis en cache lors d'une exécution précédente ? De nombreux CLI d'agents fusionnent la configuration depuis plusieurs sources — globale, projet, environnement, distante, administrée — par conception. Fournir un fichier de config local ne prouve pas que les autres sources ont disparu. Vérifiez la configuration *effective* au runtime, pas le fichier que vous avez écrit.
+
+### 2. Isolation des données
+
+L'agent obtient-il un espace de travail propre, ou hérite-t-il de l'historique, des caches, des sessions et des index d'une exécution précédente ou d'un autre contexte ? Un worker qui réutilise silencieusement le cache d'une autre session peut faire fuiter des informations à travers des frontières de tâches censées être séparées. Un répertoire de données dédié et jetable par tâche referme ce point.
+
+### 3. Isolation des credentials
+
+L'agent a-t-il exactement les credentials dont sa tâche a besoin, ou hérite-t-il par défaut de vos variables d'environnement personnelles, de vos helpers Git et de vos sockets d'agent ? Un secret absent doit rester absent plutôt que d'être silencieusement rempli depuis une variable héritée. Scopez les credentials par tâche, avec une durée de vie limitée, et ne supposez jamais qu'un agent n'essaiera pas d'utiliser ce qui se trouve dans son environnement.
+
+### 4. Isolation des outils et plugins (y compris MCP)
+
+Chaque plugin, extension ou serveur MCP accessible à l'agent a besoin d'une source connue, d'un objectif énoncé et de permissions compatibles avec la tâche — pas « il était déjà installé ». Les connexions MCP en particulier ont tendance à s'accumuler : un serveur d'accès base de données ajouté pour un projet, une intégration de ticketing ajoutée pour un autre, tous restant accessibles à chaque session d'agent sauf si explicitement scopés. Désactivez ce dont la tâche en cours n'a pas besoin plutôt que de tout laisser activé par défaut.
+
+### 5. Isolation des processus et du filesystem
+
+L'agent peut-il voir ou modifier quoi que ce soit hors de son répertoire de travail désigné ? Une permission applicative (« ne pas écrire hors de ce dossier ») n'offre pas la même garantie qu'une frontière au niveau système (un utilisateur distinct, un montage restreint, un conteneur). La couche applicative peut être contournée par un bug ou un appel d'outil imprévu ; la couche système s'applique indépendamment de ce que l'application pense autoriser.
+
+### 6. Isolation réseau
+
+L'agent peut-il atteindre des endpoints arbitraires, ou seulement ceux dont sa tâche a besoin ? Une permission déclarée (« refuser l'accès réseau ») est une politique ; la frontière réellement appliquée est ce qui compte, et les deux ne sont pas automatiquement identiques. Vérifiez l'accessibilité réseau directement plutôt que de faire confiance à la configuration qui prétend la restreindre.
+
+## La checklist
+
+- [ ] Inspecter la configuration *effective* au runtime, pas seulement le fichier fourni — des sources fusionnées peuvent réintroduire des réglages que vous pensiez avoir retirés.
+- [ ] Donner à chaque tâche un répertoire de données dédié et jetable — aucun historique, cache ou état de session partagé entre des exécutions sans lien.
+- [ ] Scoper les credentials par tâche avec une durée de vie limitée ; ne jamais se fier à « le secret n'était pas défini, donc tout va bien » sans vérifier les variables d'environnement héritées.
+- [ ] Auditer chaque plugin et serveur MCP activé pour sa source, son objectif, et si la tâche en cours en a réellement besoin.
+- [ ] Séparer les permissions d'écriture de l'agent de celles de merge/déploiement de l'infrastructure — l'entité qui édite le code ne doit pas être celle qui l'approuve.
+- [ ] Appliquer les frontières filesystem au niveau système (utilisateur, montage, conteneur), pas seulement via un réglage applicatif.
+- [ ] Vérifier l'accessibilité réseau directement plutôt que de faire confiance à une politique « deny » déclarée.
+- [ ] Définir un défaut fail-closed : un provider inattendu, un plugin non autorisé, un credential hérité ou une permission trop large doit empêcher l'agent de démarrer, pas seulement être loggé.
+- [ ] Faire tourner des tests de confinement contre des tentatives d'évasion concrètes (lire hors du répertoire de travail, réutiliser un credential hérité, atteindre un endpoint non autorisé) et documenter précisément ce que chaque test couvre et ne couvre pas.
+- [ ] Refaire l'audit après chaque montée de version de CLI, plugin ou provider — les garanties d'isolation ne restent pas stables d'une mise à jour à l'autre par défaut.
+
+## Étude de cas : ce qu'un correctif « configuration seule » manque
+
+Je suis tombé exactement sur ce problème — « l'isolation de configuration a l'air de suffire, mais non » — en travaillant sur l'isolation des workers OpenCode. Un worker qui semblait contraint héritait encore de configuration globale et de données organisationnelles, parce que fournir un fichier de config local n'annulait pas les autres sources qu'OpenCode fusionne. Le correctif étudié — une base de données dédiée et isolée via `OPENCODE_DB`, plus la désactivation de composants externes inutiles — traitait les catégories 1 et 2 ci-dessus. Il ne traitait pas, en soi, l'isolation des processus, du filesystem ou du réseau, ce qui est exactement l'intérêt de garder les six catégories séparées plutôt que de déclarer le problème résolu après en avoir corrigé une seule. L'incident complet, la méthode de diagnostic et ce qui est resté non vérifié sont dans [le retour d'expérience sur l'isolation OpenCode](/fr/blog/securiser-agents-code-opencode-isolation/).
+
+## Ce qu'un test réussi prouve — et ne prouve pas
+
+Un test de confinement qui bloque une tentative d'évasion dans un environnement prouve que ce scénario a été bloqué dans cet environnement. Il ne prouve pas une sécurité générale, et ne dit rien d'un nouveau provider, d'une montée de version de CLI, d'un plugin nouvellement activé ou d'un autre système d'exploitation. Traitez chaque test de confinement vert comme une preuve scopée, pas comme une certification — et relancez les tests concernés chaque fois que l'une de ces variables change.
+
+Pour l'environnement que cette checklist suppose, voir [mon environnement Linux multi-provider](/fr/blog/setup-developpement-ia-omarchy-codex-claude-opencode/) ; pour la couche architecturale qui applique ces frontières pendant l'exécution, voir [le harness engineering pour des agents fiables](/fr/blog/harness-engineering-agents-ia-fiables/).
+
+Si vous devez auditer un workflow de développement assisté par IA existant selon cette checklist, le [coaching technique](/fr/services/web-project-coaching/) ou la [formation IA pour développeurs](/fr/formations/ia-developpeurs/) sont les points de départ pertinents.
+
+## FAQ
+
+### Un fichier de configuration ou une base dédiée suffisent-ils à isoler un agent ?
+
+Non. Cela réduit une source d'héritage indésirable, mais l'isolation de configuration n'est qu'une des six catégories détaillées ci-dessus. Ce n'est pas, en soi, une frontière de sandbox système.
+
+### Cette checklist ne s'applique-t-elle qu'à OpenCode ?
+
+Non. Elle est écrite pour être outil-agnostique. Le cas OpenCode n'est qu'un point de données ; les catégories (filesystem, processus, réseau, credentials, outils, permissions) s'appliquent à Claude Code, Codex et tout autre agent de code disposant d'un accès shell et fichiers.
+
+### Que prouve réellement un test de confinement qui passe ?
+
+Qu'une tentative d'évasion précise a été bloquée dans un environnement précis. Cela ne prouve pas une sécurité générale, et ne couvre pas automatiquement un nouveau provider, une nouvelle version de CLI, un nouveau plugin ou un autre système d'exploitation.

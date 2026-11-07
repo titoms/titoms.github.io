@@ -1,0 +1,205 @@
+---
+title: "Migrating JavaScript to TypeScript: A Practical Guide with React"
+metaTitle: "Migrating JavaScript to TypeScript: A Practical React Guide"
+description: "A progressive, code-first guide to migrating a vanilla JavaScript app to TypeScript and React, using real exercises from a two-day training: types, generics, runtime validation and common mistakes."
+publishedAt: 2026-11-07
+tags: ["TypeScript", "React", "Migration", "Training"]
+language: "en"
+category: "training-tutorials"
+faqs:
+  - question: "Does TypeScript validate data coming from an API at runtime?"
+    answer: "No. TypeScript types are erased at compile time. A response typed as Equipment[] can still be the wrong shape at runtime — you need a type guard or a validation library to check it."
+  - question: "Do I have to migrate a whole app to TypeScript at once?"
+    answer: "No. A legacy module can stay in JavaScript and get a hand-written .d.ts declaration file next to it, so the rest of the codebase gets full typing without a risky big-bang rewrite."
+  - question: "Is `any` ever an acceptable type?"
+    answer: "Rarely, and usually only as a temporary marker during migration. `unknown` is almost always the better default — it forces you to narrow the type before using the value, instead of silently disabling checks."
+---
+
+Most "migrate to TypeScript" guides show isolated snippets that don't connect to anything. This one follows a single, real codebase — the exercises I use in a two-day TypeScript and React training for experienced developers moving from another typed language — from a working vanilla JavaScript app to its React and TypeScript equivalent. The [public repository](https://github.com/titoms/cours-typescript-starter) has the starters and exercises; the specific examples below are drawn from its `day-1-vanilla` and `day-2-react` reference implementations.
+
+The app itself is small on purpose: an equipment list with search, category filtering and a status you can edit. Small enough to read end to end, realistic enough to hit the problems that actually show up in a migration.
+
+## Why migrate, and what TypeScript actually buys you
+
+TypeScript doesn't make JavaScript run faster or catch runtime errors on its own — the types disappear entirely after compilation. What it buys you is earlier feedback: a typo in a property name, a function called with the wrong shape of argument, or a case you forgot to handle in a switch statement gets caught while you're writing the code, not when a user hits it. For a small app that one person maintains, that's a convenience. For a team, or for a codebase you'll still be touching in a year, it's the difference between a refactor you can trust and one you have to manually re-verify everywhere.
+
+## Start with the data shape, not the whole app
+
+The vanilla version has no explicit contract for what an "equipment" looks like — it's just an object literal, consistent by convention:
+
+```js
+// day-1-vanilla/src/domain/status.js
+export const STATUSES = ['active', 'maintenance', 'inactive'];
+```
+
+The first real migration step isn't converting files — it's writing down the contract that was previously implicit, as a type alias and an interface:
+
+```ts
+// day-2-react/src/domain/types.ts
+export type EquipmentStatus = 'active' | 'maintenance' | 'inactive';
+export type StatusFilter = EquipmentStatus | 'all';
+
+export interface Equipment {
+  readonly id: number;
+  name: string;
+  category: string;
+  status: EquipmentStatus;
+  description?: string;
+}
+```
+
+`EquipmentStatus` is a union of string literals: only those three values are valid, not any string. `readonly id` documents that the id shouldn't be reassigned after creation. The optional `description?` matches the real data — some equipment entries have one, some don't. None of this changes behavior yet. It gives the compiler something to check every later line against.
+
+## Make illegal states unrepresentable in functions
+
+Once the shape exists, function signatures can use it instead of trusting the caller:
+
+```ts
+// day-2-react/src/domain/status.ts
+export function statusLabel(status: EquipmentStatus): string {
+  switch (status) {
+    case 'active':
+      return 'En service';
+    case 'maintenance':
+      return 'En maintenance';
+    case 'inactive':
+      return 'Hors service';
+    default: {
+      // `status` is typed `never` here: every case is handled.
+      // Adding a status to the union without updating this switch
+      // stops compiling instead of silently falling through.
+      const unhandled: never = status;
+      return unhandled;
+    }
+  }
+}
+```
+
+That `never` assignment is doing real work: it's a compile-time guarantee that every member of the `EquipmentStatus` union has a case. Add a fourth status to the type alias and forget to update this function, and the build fails at the `default` branch — not at runtime, in production, when a user hits the unhandled case.
+
+## TypeScript doesn't check data it didn't create
+
+This is the part migration guides skip, and it's the one that actually causes incidents: TypeScript trusts the type you give a value — it doesn't verify it. A value coming from `fetch`, `JSON.parse`, or any external source is `unknown` at best, and casting it with `as Equipment` doesn't check anything; it just tells the compiler to stop complaining.
+
+The training repo's simulated service makes this explicit by typing the raw response as `unknown` and writing an actual runtime check:
+
+```ts
+// day-2-react/src/services/equipment-service.ts
+export function isEquipment(value: unknown): value is Equipment {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  return (
+    'id' in value &&
+    typeof value.id === 'number' &&
+    'name' in value &&
+    typeof value.name === 'string' &&
+    'category' in value &&
+    typeof value.category === 'string' &&
+    'status' in value &&
+    isEquipmentStatus(value.status) &&
+    (!('description' in value) || typeof value.description === 'string')
+  );
+}
+
+export function parseEquipments(data: unknown): Equipment[] {
+  if (!Array.isArray(data) || !data.every(isEquipment)) {
+    throw new Error('Réponse du serveur invalide : format inattendu.');
+  }
+  return data;
+}
+```
+
+`value is Equipment` is a type predicate: once `isEquipment` returns `true`, TypeScript narrows `value` to `Equipment` for the rest of that code path. This is the pattern to reach for anywhere untyped data enters your app — an API response, `localStorage`, a query parameter, a webhook payload. For anything beyond a handful of fields, a validation library (Zod, Valibot) will do this more concisely than hand-written guards, but the principle is the same: a type is a compile-time promise, and something has to check it holds at runtime.
+
+## Keeping a legacy module in JavaScript on purpose
+
+You don't have to convert every file to migrate a project. The training repo deliberately leaves one module in plain JavaScript — a text-normalization helper owned by "another team" in the exercise's framing — and gives it a hand-written declaration file instead:
+
+```ts
+// day-2-react/src/legacy/text.d.ts
+export declare function normalizeText(text: string): string;
+```
+
+```js
+// day-2-react/src/legacy/text.js — unchanged, stays JavaScript
+export function normalizeText(text) {
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+}
+```
+
+TypeScript reads the `.d.ts` file for type information and leaves the actual executed code in `text.js` untouched. This is the realistic middle ground for most migrations: pick the boundary where a file becomes "trusted," describe that boundary, and don't force a conversion that buys you nothing on a module you don't need to touch yet.
+
+## Generics: write the function once, not once per type
+
+The repo's small internal utility library shows the generics case that actually comes up in practice — not an abstract example, a function used across the app:
+
+```ts
+// day-2-react/src/lib/collections.ts
+export function findById<T extends { id: number }>(items: readonly T[], id: number): T | undefined {
+  return items.find((item) => item.id === id);
+}
+
+export function sortByProperty<T>(items: readonly T[], key: keyof T): T[] {
+  return [...items].sort((a, b) => compareValues(a[key], b[key]));
+}
+```
+
+`T extends { id: number }` means `findById` works on any object type as long as it has a numeric `id` — no need to write a separate lookup function per entity. `keyof T` in `sortByProperty` restricts `key` to property names that actually exist on `T`, so `sortByProperty(equipments, 'nmae')` is a compile error, not a silent `undefined` sort. This is generics earning their keep: reusable code that stays precise, instead of reusable code that degrades to `any`.
+
+## Migrating components: props and state get the same treatment
+
+The jump from vanilla DOM manipulation to React doesn't change the typing principles — it just moves them to props and state. The vanilla version renders a badge by string-building a class name directly; the React version types what a badge is allowed to receive:
+
+```tsx
+// day-2-react/src/components/StatusBadge.tsx
+interface StatusBadgeProps {
+  status: EquipmentStatus;
+}
+
+export function StatusBadge({ status }: StatusBadgeProps) {
+  return <span className={`badge badge-${status}`}>{statusLabel(status)}</span>;
+}
+```
+
+Pass a `status` that isn't one of the three valid values, and it fails at the call site, in your editor, before the component ever renders. For async state — loading an equipment list from the simulated service — the repo uses a discriminated union instead of separate loading/error/data booleans that can drift out of sync:
+
+```ts
+// day-2-react/src/hooks/useEquipments.ts
+export type EquipmentsState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'success'; equipments: Equipment[] };
+```
+
+Each member of the union carries exactly the data that's valid for that state — `message` only exists when `status` is `'error'`, `equipments` only when it's `'success'`. A component consuming this state can't accidentally read `equipments` while `status` is `'loading'`; the compiler won't allow it.
+
+## Common mistakes
+
+- Reaching for `any` to make an error go away instead of `unknown` plus a type guard — `any` doesn't just skip checking that value, it silently disables checking anywhere that value flows next.
+- Casting a `fetch` response with `as SomeType` and treating that as validation. It isn't; it's a compiler instruction to stop checking.
+- Converting every file to `.ts` in one pass on a real codebase, instead of picking a boundary (like the `legacy/text.d.ts` pattern above) and migrating incrementally.
+- Writing types that mirror the database schema instead of what the function actually needs — `Pick`, `Omit` and the other utility types exist so you don't have to choose between those two options.
+- Skipping the exhaustiveness check (`never` in a `switch` default) and finding out a case was unhandled from a bug report instead of a build failure.
+
+## Where this is limited
+
+TypeScript's type system doesn't survive past compilation, doesn't catch logic errors that are type-correct, and doesn't replace tests — it narrows the space of mistakes a type checker can see, which is a meaningful but bounded guarantee. For a team migrating a larger codebase than the training exercise, expect the actual bottleneck to be untyped third-party dependencies and ambiguous legacy data shapes, not the language features themselves.
+
+If your team is migrating a real JavaScript codebase and wants a second pair of eyes on the typing strategy before committing to it, [web project coaching](/services/web-project-coaching/) or the [React and TypeScript training](/fr/formations/react-typescript/) are built for exactly that.
+
+Migrating an existing JavaScript codebase is one thing; reimplementing a legacy application you can't just read the source of is a different problem. [Modernizing a legacy desktop app with TypeScript, React and IndexedDB](/blog/legacy-desktop-app-to-typescript-react/) covers that case — observing behavior instead of translating code.
+
+## FAQ
+
+### Does TypeScript validate data coming from an API at runtime?
+
+No. TypeScript types are erased at compile time. A response typed as `Equipment[]` can still be the wrong shape at runtime — you need a type guard or a validation library to check it.
+
+### Do I have to migrate a whole app to TypeScript at once?
+
+No. A legacy module can stay in JavaScript and get a hand-written `.d.ts` declaration file next to it, so the rest of the codebase gets full typing without a risky big-bang rewrite.
+
+### Is `any` ever an acceptable type?
+
+Rarely, and usually only as a temporary marker during migration. `unknown` is almost always the better default — it forces you to narrow the type before using the value, instead of silently disabling checks.

@@ -1,0 +1,91 @@
+---
+title: "AI Coding Agent Security: A Practical Hardening Checklist"
+metaTitle: "AI Coding Agent Security Checklist: Isolation and Permissions"
+description: "A tool-agnostic checklist for hardening AI coding agents: filesystem, process and network isolation, least privilege, credential handling, MCP access and what a passing confinement test actually proves."
+publishedAt: 2026-11-07
+tags: ["AI agents", "Security", "Isolation", "Permissions"]
+language: "en"
+category: "ai-agents"
+faqs:
+  - question: "Is a dedicated config file or database enough to isolate an agent?"
+    answer: "No. It reduces one source of unwanted inheritance, but configuration isolation is only one of six categories covered below. It is not a system sandbox boundary on its own."
+  - question: "Does this checklist apply only to OpenCode?"
+    answer: "No. It is written to be tool-agnostic. The OpenCode case study is one data point; the categories (filesystem, process, network, credentials, tools, permissions) apply to Claude Code, Codex and any other coding agent with shell and file access."
+  - question: "What does a passing confinement test actually prove?"
+    answer: "That one specific escape attempt was blocked in one specific environment. It does not prove general security, and it does not automatically cover a new provider, CLI version, plugin or operating system."
+---
+
+A chat-based AI assistant that drafts text is a low-risk surface. A coding agent with shell and filesystem access is not the same category of risk, because it can read, write and execute, often with whatever permissions and environment variables its process happens to inherit. Treating the two the same is the most common security mistake I see.
+
+This is a checklist, not a product pitch. It is organized around six categories of isolation, because conflating them is how teams end up believing a single setting makes an agent "sandboxed" when it doesn't.
+
+## Why coding agents are a different risk category
+
+A conversational assistant's worst case is a bad answer. A coding agent's worst case is a bad answer with a terminal: an unintended file read, a destructive command, a credential exfiltrated through a tool call, a dependency pulled from an unexpected source. The access that makes an agent useful — reading your repo, running your tests, calling your tools — is the same access that makes it dangerous if misconfigured. Hardening it means being explicit about what it can reach, not trusting that a reasonable-sounding default already did that for you.
+
+## Six categories of isolation, not one
+
+It's tempting to treat "isolation" as a single checkbox. It isn't. Each category below fails independently of the others, and a strong setting in one does not compensate for a weak one in another.
+
+### 1. Configuration isolation
+
+Does the agent load only the configuration you intended, or does it also merge in global, remote, organizational or previously-cached settings? Many agent CLIs merge configuration from several sources — global, project, environment, remote, managed — by design. Supplying a local config file does not prove the others are gone. Verify the *effective* configuration at runtime, not the file you wrote.
+
+### 2. Data isolation
+
+Does the agent get a clean working area, or does it inherit history, caches, sessions and indexes from a previous run or a different context? A worker that silently reuses another session's cache can leak information across task boundaries that were supposed to be separate. A dedicated, disposable data directory per task closes this.
+
+### 3. Credential isolation
+
+Does the agent have exactly the credentials its task needs, or does it inherit your personal environment variables, Git helpers and agent sockets by default? A missing secret should stay missing rather than getting silently filled from an inherited variable. Scope credentials per task, with a limited lifetime, and never assume an agent won't try to use whatever is in its environment.
+
+### 4. Tool and plugin isolation (including MCP)
+
+Every plugin, extension or MCP server the agent can reach needs a known source, a stated purpose and permissions compatible with the task — not "it was already installed." MCP connections in particular tend to accumulate: a database access server added for one project, a ticketing integration added for another, all still reachable by every agent session unless explicitly scoped. Disable what the current task doesn't need rather than leaving everything enabled by default.
+
+### 5. Process and filesystem isolation
+
+Can the agent's process see or modify anything outside its designated working directory? An application-level permission ("don't write outside this folder") is not the same guarantee as a system-level boundary (a separate user, a restricted mount, a container). The application layer can be bypassed by a bug or an unanticipated tool call; the system layer is enforced regardless of what the application believes it allows.
+
+### 6. Network isolation
+
+Can the agent reach arbitrary endpoints, or only the ones its task requires? A declared permission ("deny network access") is a policy; the actual enforced boundary is what matters, and the two are not automatically the same thing. Verify reachability directly rather than trusting the configuration that claims to restrict it.
+
+## The checklist
+
+- [ ] Inspect the *effective* configuration at runtime, not just the file you supplied — merged sources can reintroduce settings you thought you removed.
+- [ ] Give each task a dedicated, disposable data directory — no shared history, cache or session state across unrelated runs.
+- [ ] Scope credentials per task with a limited lifetime; never rely on "the secret wasn't set, so it must be fine" without checking inherited environment variables.
+- [ ] Audit every enabled plugin and MCP server for source, purpose and whether the current task actually needs it.
+- [ ] Separate the agent's write permissions from the infrastructure's merge/deploy permissions — the entity that edits code should not also be the entity that approves it.
+- [ ] Enforce filesystem boundaries at the system level (user, mount, container), not only through an application setting.
+- [ ] Verify network reachability directly instead of trusting a declared "deny" policy.
+- [ ] Define a fail-closed default: an unexpected provider, plugin, inherited credential or overly broad permission should stop the agent from starting, not just get logged.
+- [ ] Run confinement tests against concrete escape attempts (read outside the working directory, reuse an inherited credential, reach an unauthorized endpoint) and record exactly what each test does and doesn't cover.
+- [ ] Re-run the audit after any CLI, plugin or provider version bump — isolation guarantees are not stable across updates by default.
+
+## Case study: what a config-only fix misses
+
+I ran into exactly the "configuration isolation looks like enough but isn't" problem while working on OpenCode worker isolation. A worker that looked constrained was still inheriting global configuration and organizational data, because supplying a local config file didn't cancel the other sources OpenCode merges in. The fix explored — a dedicated, isolated database via `OPENCODE_DB`, plus disabling unnecessary external components — addressed categories 1 and 2 above. It did not, on its own, address process, filesystem or network isolation, which is exactly the point of keeping the six categories separate rather than declaring the problem solved after fixing one of them. The full incident, the diagnostic approach and what was left unverified are in [the OpenCode isolation field report](/blog/securiser-agents-code-opencode-isolation/).
+
+## What a passing test actually proves — and doesn't
+
+A confinement test that blocks one escape attempt in one environment proves that one scenario was blocked in that environment. It does not prove general security, and it says nothing about a new provider, a CLI version bump, a newly enabled plugin or a different operating system. Treat every green confinement test as scoped evidence, not certification — and re-run the relevant tests whenever any of those variables change.
+
+For the environment this checklist assumes, see [my multi-provider Linux workstation](/blog/setup-developpement-ia-omarchy-codex-claude-opencode/); for the architectural layer that enforces these boundaries during execution, see [harness engineering for reliable agents](/blog/harness-engineering-agents-ia-fiables/).
+
+If you need to audit an existing AI-assisted development workflow against this checklist, [technical coaching](/services/web-project-coaching/) or the [AI developer training page](/fr/formations/ia-developpeurs/) are the relevant starting points.
+
+## FAQ
+
+### Is a dedicated config file or database enough to isolate an agent?
+
+No. It reduces one source of unwanted inheritance, but configuration isolation is only one of six categories covered above. It is not a system sandbox boundary on its own.
+
+### Does this checklist apply only to OpenCode?
+
+No. It is written to be tool-agnostic. The OpenCode case study is one data point; the categories (filesystem, process, network, credentials, tools, permissions) apply to Claude Code, Codex and any other coding agent with shell and file access.
+
+### What does a passing confinement test actually prove?
+
+That one specific escape attempt was blocked in one specific environment. It does not prove general security, and it does not automatically cover a new provider, CLI version, plugin or operating system.

@@ -1,0 +1,107 @@
+---
+title: "From GitHub Issue to Pull Request: Orchestrating Autonomous AI Coding Agents"
+metaTitle: "Issue to Pull Request: Orchestrating Autonomous AI Coding Agents"
+description: "The operational lifecycle behind my agentic-workstation experiment: admitting a GitHub issue, isolating a worker in a worktree, supervising execution, validating the diff and reaching a pull request a human can actually review."
+publishedAt: 2026-11-07
+tags: ["AI agents", "GitHub", "Agent orchestration", "Autonomous development"]
+language: "en"
+category: "ai-agents"
+faqs:
+  - question: "Is this workflow fully autonomous today?"
+    answer: "No. Admission, worktree creation, execution and validation can run unattended on bounded tasks, but merge decisions and anything touching secrets, deployment or schema changes still require human approval."
+  - question: "Do I need a Control Plane to try this?"
+    answer: "No. The lifecycle works with a single CLI agent, one worktree per issue and GitHub Actions running your existing checks. A Control Plane only pays for itself once you are running several concurrent tasks and recovering from interruptions by hand."
+  - question: "What happens when a worker fails halfway through?"
+    answer: "The run should stop rather than guess. A checkpoint records what was attempted and what validated, so the next attempt resumes from a known state instead of re-deriving it from a partial diff."
+---
+
+A coding agent that can read a repository and write a pull request is not the same thing as a workflow you can leave unattended. The gap between the two is a lifecycle: a way to admit work, bound what an agent is allowed to touch, supervise execution, and decide — with evidence, not vibes — whether the result is mergeable.
+
+This is a report on the lifecycle I run in `agentic-workstation`, my experiment in letting Codex, Claude Code and OpenCode work from GitHub issues to pull requests with limited supervision. For the underlying model/agent/harness distinction, see [harness engineering for reliable agents](/blog/harness-engineering-agents-ia-fiables/); for the environment itself, see [my multi-provider Linux workstation](/blog/setup-developpement-ia-omarchy-codex-claude-opencode/). This article stays on the operational loop between those two: how a task actually moves from an issue to a reviewable diff.
+
+## Why prompting alone does not scale
+
+A single prompt-and-answer session works for a contained edit. It stops working once you want several tasks running without someone babysitting each one, because nothing in that session answers three questions: which task is this, what is it allowed to touch, and how do we know it is done. Without those answers, a second task started while the first is unfinished can corrupt shared state, and a crashed session leaves no record of what it already tried.
+
+The lifecycle below exists to answer those three questions explicitly, before a worker writes a single line.
+
+## The lifecycle, stage by stage
+
+```txt
+GitHub issue
+  → Admission      (is this task eligible? bounded scope, no secret access needed)
+  → Worktree setup (isolated directory + branch, cut from a known commit)
+  → Worker run      (agent reads context, edits files, runs local checks)
+  → Runner checks   (independent validation: tests, lint, diff review)
+  → Pull request    (branch pushed, PR opened, description generated)
+  → Human review    (approve, request changes, or close)
+  → Recovery path   (checkpoint if interrupted, resume or declare failure)
+```
+
+### Admission: not every issue is eligible
+
+An issue becomes a task only if it is scoped enough to bound an agent's blast radius. In practice that means: a clear acceptance condition, no requirement to touch secrets or deployment config, and a realistic size — "fix the broken link in the README" is eligible, "redesign the auth flow" is not. Admission is the point where most of the risk reduction happens, because it is far cheaper to reject an unbounded task than to supervise one.
+
+### Worktree setup: isolate before you execute
+
+Each admitted task gets its own Git worktree and branch, cut from a known commit rather than whatever a local checkout happens to be at. I learned this the hard way: creating a worktree from a stale local `main` can start a task from the wrong state entirely.
+
+```bash
+git fetch origin main
+git worktree add ../worktrees/task-123 -b task/123 origin/main
+```
+
+This removes one class of branch divergence. It does not make the task correct — tests, review and branch verification still have to run afterward.
+
+### Worker run: bounded execution, not an open-ended session
+
+The worker — Codex, Claude Code or OpenCode depending on the task — gets the issue, the relevant repository context, and a limited tool surface. It is deliberately not given the same permissions as the infrastructure around it. That split matters enough to spell out on its own.
+
+#### Worker and runner are not the same thing
+
+The worker that edits code should have fewer permissions than the runner (the supervising infrastructure) that validates and merges it. Concretely, in my setup, the worker can read the repo, edit files inside its worktree and run local checks; it does not get to push to protected branches, approve its own pull request, or run destructive Git operations. The runner — not the worker — owns test execution for the merge decision, branch protection and the final push. The principle is to grant an agent only the capability its task needs, not the capability the infrastructure happens to have.
+
+### Runner checks: validate independently of what the worker claims
+
+A worker reporting "tests pass" is a claim, not evidence. The runner re-runs the checks that matter — the project's own test suite, lint, build — against the actual worktree state, and inspects the diff for things a test suite won't catch: unrelated files touched, scope creep beyond the issue, patterns that don't match the rest of the codebase. The distinction that matters here is between "the worker replied" and "the work is validated." Only the second one is allowed to produce a pull request.
+
+### Pull request: a request, not an announcement
+
+A passing runner check produces a pull request with a generated description — what the issue asked for, what changed, what was run to validate it — pushed from the task branch. It is explicitly a request for human review, not a merge. Some pull requests in this workflow have been merged after strict checks; that is not the same as saying the infrastructure is fully autonomous or stabilized. It means a specific, bounded task passed a specific set of checks.
+
+### Human review: the decision that stays human
+
+Branch protection and required reviews are not friction to route around; they are the point where product judgment, architectural fit and risk tolerance — things no test suite encodes — get applied. The hybrid model I use: local reading, analysis, tests and PR preparation can run unattended; anything touching secrets, deployment, deletion or schema changes waits for explicit human approval.
+
+### Recovery: treat interruption as a normal case, not an exception
+
+Workers time out, quotas run out, sessions get interrupted. The real-world failure modes I've hit include worker timeouts, runs that produced no actual write, concurrent interactive sessions colliding with a scheduled run, and regressions that only showed up after a supposedly clean run. A checkpoint — what was attempted, what validated, what state the branch was actually in — turns "something broke, start over" into "resume from the last known-good point, or stop and say so." Treating agents as components that can fail, rather than as infallible virtual developers, is what makes the rest of the lifecycle survivable.
+
+## Common mistakes
+
+- Giving a worker the same permissions as the runner, so there is no independent check left to catch a bad diff.
+- Trusting a worker's self-report of "done" instead of re-running validation against the actual repository state.
+- Creating worktrees from a local branch instead of a fetched, known reference.
+- Admitting open-ended issues that have no realistic bound on scope.
+- Treating a merged PR as proof the system is reliable, instead of proof one bounded task passed one set of checks.
+- Skipping a recovery path, so every interruption becomes a manual investigation.
+
+## Where this stands today
+
+Task separation with worktrees, independent runner validation and explicit human review are the parts of this lifecycle I'd call solid. Full unattended operation across many concurrent tasks — the admission queue, checkpointing and replay layer — is still experimental; see [harness engineering](/blog/harness-engineering-agents-ia-fiables/) for where that part of the architecture stands. The permission split between worker and runner is also the first layer of a wider security question — what an agent can reach, and what should stop it — which I cover in more depth in [a practical hardening checklist for AI coding agents](/blog/ai-coding-agent-security-checklist/).
+
+If you want help setting up this kind of workflow without over-building it for a team that doesn't need an admission queue yet, [web project coaching](/services/web-project-coaching/) or the [AI developer training page](/fr/formations/ia-developpeurs/) are the relevant starting points.
+
+## FAQ
+
+### Is this workflow fully autonomous today?
+
+No. Admission, worktree creation, execution and validation can run unattended on bounded tasks, but merge decisions and anything touching secrets, deployment or schema changes still require human approval.
+
+### Do I need a Control Plane to try this?
+
+No. The lifecycle works with a single CLI agent, one worktree per issue and GitHub Actions running your existing checks. A Control Plane only pays for itself once you are running several concurrent tasks and recovering from interruptions by hand.
+
+### What happens when a worker fails halfway through?
+
+The run should stop rather than guess. A checkpoint records what was attempted and what validated, so the next attempt resumes from a known state instead of re-deriving it from a partial diff.

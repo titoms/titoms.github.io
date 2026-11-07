@@ -1,0 +1,70 @@
+---
+title: "Building a Local AI Desktop App with Tauri and React: Architecture and Tradeoffs"
+metaTitle: "Local AI Desktop App with Tauri and React: Architecture and Tradeoffs"
+description: "The real architecture behind Keevo, a local-first video transcription app: a React frontend, a FastAPI/SQLite backend, a Tauri shell still being packaged, and why local AI inference is a roadmap item, not a shipped feature."
+publishedAt: 2026-11-07
+tags: ["Tauri", "React", "Desktop apps", "Local-first"]
+language: "en"
+category: "projects-case-studies"
+faqs:
+  - question: "Does Keevo run AI transcription fully on-device today?"
+    answer: "Not yet for the analysis stage. Transcription and structured analysis currently call OpenAI's API; running that step locally is a roadmap item, not a shipped feature."
+  - question: "Why use Tauri instead of Electron for this kind of app?"
+    answer: "Tauri's packaged footprint and native shell are smaller than Electron's, and the project already needs a Python-based backend sidecar rather than a Node one, which Tauri's architecture accommodates without bundling a second Node runtime."
+  - question: "Is the desktop build ready to ship?"
+    answer: "No. The web app (React + FastAPI) is functional today; the Tauri desktop shell exists in the repo but production packaging, the Python sidecar distribution and secure secret storage are explicitly listed as incomplete."
+comingSoon: false
+---
+
+Local-first is a real architectural commitment, not a marketing line, and it's worth being precise about which parts of an app actually satisfy it. [Keevo](/projects/keevo/), the video transcription and repurposing tool I'm building, is local-first in how it stores and processes video — but as of today, the step that understands what's said in that video still calls a cloud API. Both facts matter, and conflating them is exactly the kind of overclaim this article is trying to avoid.
+
+## What Keevo actually is today
+
+Keevo's shipped stack is a React 19 + TypeScript frontend, a FastAPI backend (SQLAlchemy + Alembic for migrations), SQLite for persistence, and an FFmpeg-based worker that polls for pending videos and processes them through stages: `uploaded → pending → extracting_audio → transcribing → analyzing_llm → ready`. Progress streams to the UI over WebSocket as each stage completes, which matters for a workflow where a single video can take real time to process — a spinner with no progress signal is a worse experience than a slower pipeline with an honest one.
+
+A Tauri desktop shell already exists in the repo (`frontend/src-tauri`), and `npm run tauri:dev` runs it against the same backend. What's explicitly incomplete, per the project's own roadmap, is production-ready Tauri packaging and a fully integrated Python sidecar distribution — the backend today is a separately-run FastAPI process, not yet bundled as a sidecar binary that ships inside a signed desktop installer. That's a meaningfully different engineering problem than "the desktop app works in dev mode," and it's the one still open.
+
+## Why Tauri over Electron for this specific app
+
+The decision wasn't "Tauri is newer." It was driven by two concrete constraints:
+
+- **The backend is Python, not Node.** FastAPI, SQLAlchemy and FFmpeg orchestration are already a Python problem. Electron would still need a way to run that backend alongside a bundled Node runtime; Tauri's model — a thin Rust shell spawning a backend process as a sidecar — doesn't require bundling a second JS runtime just to host the UI.
+- **Install footprint.** A webview-based shell ships without bundling an entire Chromium runtime the way Electron does, which matters for a desktop tool whose users are installing it once and expect it to feel like a normal application, not a 200MB download.
+
+The tradeoff this introduces is real: packaging a Python sidecar inside a Tauri app is less turnkey than it would be for a pure-Node backend, which is exactly the piece the roadmap lists as still open.
+
+## Why "local AI" is currently a roadmap item, not a feature
+
+The honest framing is: Keevo's *storage and project management* are local-first today (SQLite, local filesystem folders for videos/audio/thumbnails/renders), but the *analysis* stage — the part doing transcription and the structured summary/chapters/key-ideas output — currently goes through OpenAI's API. That's a legitimate interim architecture, not a failure: on-device inference for long-form transcription and analysis is a harder engineering problem (model size, inference time, hardware variance across a user's actual machine) than storing a SQLite file locally, and shipping the local-storage half first while keeping the harder inference problem as an explicit backlog item is a reasonable sequencing decision.
+
+What it isn't is a "local AI app" in the sense that phrase usually implies — fully offline inference with no API dependency. If privacy from a specific risk (uploading footage to a server you don't control) is the actual requirement, note precisely which part of the pipeline currently leaves the device before claiming the whole thing is private.
+
+## Practical constraints that show up once you try to package this
+
+A few things the roadmap makes explicit, worth calling out because they're the kind of detail that's easy to hand-wave in a prototype and expensive to discover late:
+
+- **Secret storage.** Provider API keys currently live backend-env-only; a desktop secure store (OS keychain integration) doesn't exist yet. Shipping a packaged desktop app with API keys means solving this before a general release, not after.
+- **Worker resilience.** The processing worker polls every 3 seconds and handles one video at a time; production-grade retry and resume-after-crash behavior is listed as still needed. A single-video-at-a-time worker is a fine starting design — it's simple to reason about — but it's a capacity ceiling worth knowing you'll eventually hit.
+- **Platform-specific packaging.** Windows ships via NSIS installer; Linux via AppImage and `.deb`, with FFmpeg left as a dependency the end user installs rather than bundled — a deliberate tradeoff to keep the Linux package smaller, at the cost of a setup step.
+
+None of these are unusual for a desktop app at this stage. They're listed here because they're the actual blockers between "runs in dev mode" and "ships to a user who didn't write the code," which is the gap this whole article is about.
+
+## The actual lesson
+
+A desktop AI tool doesn't need to be locally-inferencing everything to be a legitimate local-first app — but it does need to be precise about which guarantee it's actually making. Keevo's real privacy claim today is "your files and project data stay on your machine," not "nothing about your video ever reaches a server." Shipping the correct, narrower claim is more useful to users than shipping an inflated one that a support ticket eventually contradicts.
+
+If you're scoping a similar desktop-plus-AI project and trying to figure out which pieces need to be local from day one versus which can start cloud-backed, a [full-stack development day](/services/full-stack-development-day/) is a reasonable way to pressure-test that sequencing before committing to an architecture.
+
+## FAQ
+
+### Does Keevo run AI transcription fully on-device today?
+
+Not yet for the analysis stage. Transcription and structured analysis currently call OpenAI's API; running that step locally is a roadmap item, not a shipped feature.
+
+### Why use Tauri instead of Electron for this kind of app?
+
+Tauri's packaged footprint and native shell are smaller than Electron's, and the project already needs a Python-based backend sidecar rather than a Node one, which Tauri's architecture accommodates without bundling a second Node runtime.
+
+### Is the desktop build ready to ship?
+
+No. The web app (React + FastAPI) is functional today; the Tauri desktop shell exists in the repo but production packaging, the Python sidecar distribution and secure secret storage are explicitly listed as incomplete.

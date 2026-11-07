@@ -1,0 +1,210 @@
+---
+title: "Migrar de JavaScript a TypeScript: guía práctica con React"
+metaTitle: "Migrar JavaScript a TypeScript: guía práctica con React"
+description: "Una guía progresiva y basada en código real para migrar una aplicación JavaScript a TypeScript y React: tipos, generics, validación en tiempo de ejecución y errores frecuentes, a partir de los ejercicios de una formación de dos días."
+publishedAt: 2026-11-07
+tags: ["TypeScript", "React", "Migración", "Formación"]
+language: "es"
+category: "training-tutorials"
+faqs:
+  - question: "¿TypeScript valida los datos que llegan de una API en tiempo de ejecución?"
+    answer: "No. Los tipos de TypeScript se eliminan al compilar. Una respuesta tipada como Equipment[] puede tener una forma distinta en tiempo de ejecución — necesitas un type guard o una librería de validación para comprobarlo."
+  - question: "¿Hay que migrar toda una aplicación a TypeScript de una sola vez?"
+    answer: "No. Un módulo heredado puede quedarse en JavaScript y recibir un archivo de declaración .d.ts escrito a mano al lado, para que el resto del código tenga tipado completo sin una reescritura arriesgada de golpe."
+  - question: "¿El tipo any es alguna vez aceptable?"
+    answer: "Raramente, y normalmente solo como marcador temporal durante una migración. unknown es casi siempre la mejor opción por defecto — obliga a acotar el tipo antes de usar el valor, en vez de desactivar silenciosamente las comprobaciones."
+---
+
+La mayoría de guías de «migrar a TypeScript» muestran fragmentos aislados que no se conectan con nada. Esta sigue un único código real —los ejercicios que uso en una formación de dos días de TypeScript y React para desarrolladores con experiencia que vienen de otro lenguaje tipado— desde una aplicación JavaScript clásica hasta su equivalente en React y TypeScript. El [repositorio público](https://github.com/titoms/cours-typescript-starter) tiene los starters y los ejercicios; los ejemplos concretos de abajo vienen de sus implementaciones de referencia `day-1-vanilla` y `day-2-react`.
+
+La aplicación en sí es pequeña a propósito: una lista de equipos con búsqueda, filtro por categoría y un estado editable. Lo bastante pequeña para leerla de principio a fin, lo bastante realista para topar con los problemas que realmente aparecen en una migración.
+
+## Por qué migrar, y qué aporta TypeScript realmente
+
+TypeScript no hace que JavaScript corra más rápido ni detecta errores en tiempo de ejecución por sí mismo — los tipos desaparecen por completo tras la compilación. Lo que aporta es una retroalimentación más temprana: una errata en el nombre de una propiedad, una función llamada con la forma equivocada de argumento, o un caso olvidado en un switch se detectan mientras escribes el código, no cuando un usuario lo encuentra. Para una app pequeña que mantiene una sola persona, eso es una comodidad. Para un equipo, o para un código que seguirás tocando dentro de un año, es la diferencia entre un refactor en el que puedes confiar y uno que tienes que reverificar manualmente en todas partes.
+
+## Empezar por la forma de los datos, no por toda la app
+
+La versión vanilla no tiene ningún contrato explícito de cómo es un «equipo» — es solo un objeto literal, consistente por convención:
+
+```js
+// day-1-vanilla/src/domain/status.js
+export const STATUSES = ['active', 'maintenance', 'inactive'];
+```
+
+El primer paso real de migración no es convertir archivos — es escribir el contrato que antes era implícito, como un alias de tipo y una interfaz:
+
+```ts
+// day-2-react/src/domain/types.ts
+export type EquipmentStatus = 'active' | 'maintenance' | 'inactive';
+export type StatusFilter = EquipmentStatus | 'all';
+
+export interface Equipment {
+  readonly id: number;
+  name: string;
+  category: string;
+  status: EquipmentStatus;
+  description?: string;
+}
+```
+
+`EquipmentStatus` es una unión de literales de cadena: solo esos tres valores son válidos, no cualquier string. `readonly id` documenta que el id no debería reasignarse tras crearse. El `description?` opcional refleja los datos reales — algunos equipos tienen descripción, otros no. Nada de esto cambia el comportamiento todavía. Le da al compilador algo contra lo que comprobar cada línea siguiente.
+
+## Hacer irrepresentables los estados inválidos en las funciones
+
+Una vez que existe la forma, las firmas de función pueden usarla en lugar de confiar en quien las llama:
+
+```ts
+// day-2-react/src/domain/status.ts
+export function statusLabel(status: EquipmentStatus): string {
+  switch (status) {
+    case 'active':
+      return 'En service';
+    case 'maintenance':
+      return 'En maintenance';
+    case 'inactive':
+      return 'Hors service';
+    default: {
+      // Aquí `status` es de tipo `never`: todos los casos están tratados.
+      // Si se añade un estado a la unión sin actualizar este switch,
+      // esta asignación deja de compilar.
+      const unhandled: never = status;
+      return unhandled;
+    }
+  }
+}
+```
+
+Esa asignación a `never` hace un trabajo real: es una garantía en tiempo de compilación de que todos los miembros de la unión `EquipmentStatus` tienen un caso. Añade un cuarto estado al alias de tipo y olvida actualizar esta función, y el build falla en la rama `default` — no en tiempo de ejecución, en producción, cuando un usuario llega al caso no gestionado.
+
+## TypeScript no comprueba datos que no creó él mismo
+
+Esta es la parte que las guías de migración se saltan, y es la que realmente causa incidentes: TypeScript confía en el tipo que le asignas a un valor — no lo verifica. Un valor que viene de `fetch`, de `JSON.parse`, o de cualquier fuente externa es `unknown` en el mejor caso, y forzarlo con `as Equipment` no comprueba nada; solo le dice al compilador que deje de quejarse.
+
+El servicio simulado del repositorio de formación hace esto explícito tipando la respuesta cruda como `unknown` y escribiendo una comprobación real en tiempo de ejecución:
+
+```ts
+// day-2-react/src/services/equipment-service.ts
+export function isEquipment(value: unknown): value is Equipment {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  return (
+    'id' in value &&
+    typeof value.id === 'number' &&
+    'name' in value &&
+    typeof value.name === 'string' &&
+    'category' in value &&
+    typeof value.category === 'string' &&
+    'status' in value &&
+    isEquipmentStatus(value.status) &&
+    (!('description' in value) || typeof value.description === 'string')
+  );
+}
+
+export function parseEquipments(data: unknown): Equipment[] {
+  if (!Array.isArray(data) || !data.every(isEquipment)) {
+    throw new Error('Réponse du serveur invalide : format inattendu.');
+  }
+  return data;
+}
+```
+
+`value is Equipment` es un predicado de tipo: en cuanto `isEquipment` devuelve `true`, TypeScript acota `value` a `Equipment` para el resto de esa ruta de código. Este es el patrón a usar en cualquier punto donde entren datos sin tipar a tu app — una respuesta de API, `localStorage`, un parámetro de consulta, el payload de un webhook. Para algo más que un puñado de campos, una librería de validación (Zod, Valibot) hará esto más concisamente que guardas escritos a mano, pero el principio es el mismo: un tipo es una promesa en tiempo de compilación, y algo tiene que comprobar que se cumple en tiempo de ejecución.
+
+## Mantener un módulo heredado en JavaScript, a propósito
+
+No es necesario convertir cada archivo para migrar un proyecto. El repositorio de formación deja deliberadamente un módulo en JavaScript puro —un helper de normalización de texto que, en el marco del ejercicio, pertenece a «otro equipo»— y le da en su lugar un archivo de declaración escrito a mano:
+
+```ts
+// day-2-react/src/legacy/text.d.ts
+// Declaración escrita a mano para el módulo JavaScript heredado text.js.
+// TypeScript lee este archivo en vez de inferir `any` a partir del .js;
+// describe el contrato, el código que se ejecuta sigue siendo el de text.js.
+export declare function normalizeText(text: string): string;
+```
+
+```js
+// day-2-react/src/legacy/text.js — sin cambios, sigue en JavaScript
+export function normalizeText(text) {
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+}
+```
+
+TypeScript lee el archivo `.d.ts` para la información de tipos y deja intacto el código realmente ejecutado en `text.js`. Este es el punto medio realista para la mayoría de migraciones: elegir la frontera donde un archivo pasa a ser «de confianza», describir esa frontera, y no forzar una conversión que no aporta nada en un módulo que todavía no necesitas tocar.
+
+## Generics: escribir la función una vez, no una vez por tipo
+
+La pequeña librería interna de utilidades del repositorio muestra el caso de generics que realmente aparece en la práctica — no un ejemplo abstracto, una función usada en toda la app:
+
+```ts
+// day-2-react/src/lib/collections.ts
+// `T extends { id: number }`: T puede ser cualquier tipo de objeto,
+// siempre que tenga un identificador numérico.
+export function findById<T extends { id: number }>(items: readonly T[], id: number): T | undefined {
+  return items.find((item) => item.id === id);
+}
+
+// Ordena una COPIA del array según una propiedad, en orden ascendente.
+// `keyof T` limita `key` a los nombres de propiedad que existen en T.
+export function sortByProperty<T>(items: readonly T[], key: keyof T): T[] {
+  return [...items].sort((a, b) => compareValues(a[key], b[key]));
+}
+```
+
+`T extends { id: number }` significa que `findById` funciona con cualquier tipo de objeto siempre que tenga un `id` numérico — sin necesidad de escribir una función de búsqueda por cada entidad. `keyof T` en `sortByProperty` restringe `key` a los nombres de propiedad que realmente existen en `T`, así que `sortByProperty(equipments, 'nmae')` es un error de compilación, no un ordenamiento silencioso sobre `undefined`. Así es como los generics se ganan su sitio: código reutilizable que sigue siendo preciso, en lugar de código reutilizable que degenera en `any`.
+
+## Migrar componentes: props y state reciben el mismo tratamiento
+
+El salto de la manipulación del DOM en vanilla a React no cambia los principios de tipado — solo los traslada a props y state. La versión vanilla construye una badge concatenando directamente una clase CSS; la versión React tipa lo que una badge puede recibir:
+
+```tsx
+// day-2-react/src/components/StatusBadge.tsx
+interface StatusBadgeProps {
+  status: EquipmentStatus;
+}
+
+export function StatusBadge({ status }: StatusBadgeProps) {
+  return <span className={`badge badge-${status}`}>{statusLabel(status)}</span>;
+}
+```
+
+Pasa un `status` que no sea uno de los tres valores válidos, y falla en el punto de la llamada, en tu editor, antes de que el componente llegue a renderizarse. Para el estado asíncrono —cargar una lista de equipos desde el servicio simulado— el repositorio usa una unión discriminada en lugar de booleanos separados de loading/error/data que pueden desincronizarse:
+
+```ts
+// day-2-react/src/hooks/useEquipments.ts
+export type EquipmentsState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'success'; equipments: Equipment[] };
+```
+
+Cada miembro de la unión lleva exactamente los datos válidos para ese estado — `message` solo existe cuando `status` es `'error'`, `equipments` solo cuando es `'success'`. Un componente que consume este estado no puede leer accidentalmente `equipments` mientras `status` es `'loading'`; el compilador no lo permite.
+
+## Errores frecuentes
+
+- Recurrir a `any` para que un error desaparezca en lugar de `unknown` más un type guard — `any` no solo deja de comprobar ese valor, sino que desactiva silenciosamente la comprobación en todo lugar al que ese valor fluya después.
+- Forzar una respuesta de `fetch` con `as SomeType` y tratar eso como validación. No lo es; es una instrucción al compilador para que deje de comprobar.
+- Convertir todos los archivos a `.ts` de una sola vez en un código real, en lugar de elegir una frontera (como el patrón `legacy/text.d.ts` de arriba) y migrar progresivamente.
+- Escribir tipos que calcan el esquema de la base de datos en lugar de lo que la función realmente necesita — `Pick`, `Omit` y los demás tipos utilitarios existen justo para no tener que elegir entre esas dos opciones.
+- Saltarse la comprobación de exhaustividad (`never` en el `default` de un `switch`) y descubrir que faltaba un caso por un reporte de bug en vez de por un fallo de build.
+
+## Dónde están los límites
+
+El sistema de tipos de TypeScript no sobrevive a la compilación, no detecta errores de lógica que son correctos desde el punto de vista de los tipos, y no sustituye a los tests — acota el espacio de errores que un verificador de tipos puede ver, lo cual es una garantía real pero limitada. Para un equipo que migra un código más grande que el ejercicio de formación, espera que el verdadero cuello de botella sean las dependencias de terceros sin tipar y las formas de datos heredadas ambiguas, no las características del lenguaje en sí.
+
+Si tu equipo está migrando un código JavaScript real y quiere una segunda opinión sobre la estrategia de tipado antes de comprometerse con ella, el [acompañamiento técnico](/es/services/web-project-coaching/) o la [formación de React y TypeScript](/es/formations/react-typescript/) están pensados exactamente para eso.
+
+## FAQ
+
+### ¿TypeScript valida los datos que llegan de una API en tiempo de ejecución?
+
+No. Los tipos de TypeScript se eliminan al compilar. Una respuesta tipada como `Equipment[]` puede tener una forma distinta en tiempo de ejecución — necesitas un type guard o una librería de validación para comprobarlo.
+
+### ¿Hay que migrar toda una aplicación a TypeScript de una sola vez?
+
+No. Un módulo heredado puede quedarse en JavaScript y recibir un archivo de declaración `.d.ts` escrito a mano al lado, para que el resto del código tenga tipado completo sin una reescritura arriesgada de golpe.
+
+### ¿El tipo `any` es alguna vez aceptable?
+
+Raramente, y normalmente solo como marcador temporal durante una migración. `unknown` es casi siempre la mejor opción por defecto — obliga a acotar el tipo antes de usar el valor, en vez de desactivar silenciosamente las comprobaciones.

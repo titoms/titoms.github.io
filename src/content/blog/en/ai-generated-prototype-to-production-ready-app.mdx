@@ -1,0 +1,77 @@
+---
+title: "From AI-Generated Prototype to Production-Ready App: What Actually Matters"
+metaTitle: "AI-Generated Prototype to Production-Ready App: What Actually Matters"
+description: "What changes between a high-fidelity AI-generated prototype and a shippable app, based on Rova, a travel-companion project with a separate prototype and an in-progress React Native production build aligned to it."
+publishedAt: 2026-11-07
+tags: ["AI-assisted development", "Prototyping", "React Native", "Product engineering"]
+language: "en"
+category: "projects-case-studies"
+faqs:
+  - question: "Is a high-fidelity AI-generated prototype the same as a working app?"
+    answer: "No. A prototype proves a visual direction and a flow. A working app needs real data contracts, state management, error handling, persistence and a build pipeline — none of which a prototype commits to."
+  - question: "Should I throw away the prototype once development starts?"
+    answer: "No. Keep it as the UX/visual source of truth and port its tokens and screens deliberately into the real app, rather than copying its code, which was never written to run in production."
+  - question: "Is Rova finished?"
+    answer: "No. It is an in-progress React Native app with its core navigation, auth and trip-creation flows built against a design reference; several features called out in the product spec are explicitly deferred."
+comingSoon: false
+---
+
+A prototype that looks finished is not the same claim as an app that is finished. That gap is easy to lose track of when the prototype itself is high-fidelity — clickable screens, a real design system, realistic copy — because it *feels* like most of the work is done. It isn't. The part that's done is the part that's cheapest to redo.
+
+This is a report on that gap as it plays out in Rova, a travel-companion app I'm building. Rova has two separate deliverables in the same repository: a ~45-screen interactive prototype (light/dark, a full "Atlas Quest" design system) built as a UX/UI reference, and a React Native production build — navigation, auth, trip creation, group flows — aligned token-by-token to that reference but built as its own codebase from day one, not generated from the prototype's markup.
+
+## Why the prototype and the app are not the same artifact
+
+The prototype's job is to answer product and visual questions cheaply: does this flow make sense, does this screen hierarchy work, does the dark mode hold up. It answers those questions by being disposable — every screen can be redrawn in minutes because nothing underneath it has to survive contact with real data, real network conditions or real users.
+
+The production app answers a different question: does this hold up over time, across devices, with real data that doesn't match your mockup's happy path. That requires commitments the prototype was built to avoid: a navigation structure that survives new screens being added (Rova uses Expo Router's file-based routing specifically so the folder structure mirrors the bottom-nav tabs in the design doc, rather than a router config that drifts from it), typed data contracts for domain objects like `Trip`, `Activity` and `Mission`, and a state layer (Zustand, kept deliberately small) that knows what "trip phase" and "mission status" actually mean instead of just rendering whatever the mockup's static JSON provided.
+
+## What actually transfers from a prototype
+
+Not the code. The prototype's HTML/CSS or whatever the design tool exports is a visual reference, not a dependency — treating it as a codebase to extend is how a project ends up with markup that was never meant to hold state, written by a tool that didn't know your API shape when it generated it.
+
+What transfers deliberately:
+
+- **Design tokens.** Colors, spacing, type scale — ported once into the real design system rather than re-derived screen by screen.
+- **Screen inventory and flow order.** The prototype is useful as a map of what screens exist and how a user moves between them, which saves real product-thinking time.
+- **Copy and tone**, where it's already been validated against the product's voice.
+
+What does not transfer:
+
+- Any state management implied by the prototype's interactivity (it's almost always fake — a click handler that swaps a hardcoded screen, not a store).
+- Data shapes. A mockup's placeholder JSON rarely matches what a typed domain model needs once validation, persistence and API contracts enter the picture.
+- Anything presented as already working. A clickable mockup of an "AI trip generation" screen is a screen, not a service.
+
+## Decisions a prototype never forces you to make
+
+Rova's product doc explicitly defers a few decisions that a prototype can skip entirely but a shipping app cannot:
+
+- **Where the LLM agent lives.** Rova's architecture puts trip-generation logic in a separate server-side service — the client never talks to a model directly. A prototype doesn't need this decision because it isn't calling anything real.
+- **Local persistence.** Offline access to trip summaries, itineraries and checklists is planned via `expo-sqlite`, scoped to a specific, bounded list of data (not "everything, eventually"). A prototype has no offline mode to design because nothing in it survives a page refresh anyway.
+- **Payments and direct booking.** Explicitly out of scope for the current build. Easy to defer in a prototype because a "Book now" button doesn't need a payment processor behind it to look convincing.
+
+None of these are technically hard in isolation. What's hard is that a prototype gives you zero signal on which of them you'll actually need first — that only shows up once real screens need real data.
+
+## What "production-ready" does not mean here
+
+Rova today is not production-ready, and claiming otherwise would be exactly the kind of overclaim this article is arguing against. It's an in-progress app: the main tab navigation, auth flows (login, signup, password reset), trip-creation flow (mode selection, group setup, comparison, confirmation) and a generation screen are built against the design reference. Map rendering uses MapLibre with OpenStreetMap tiles behind an abstraction layer specifically so the tile provider can change later without a rewrite — a decision made because the product doc called for a custom map style, not an off-the-shelf Google Maps look. Testing priority right now is `tsc --noEmit` first, targeted Jest/RNTL tests before a full suite — a sequencing choice, not a statement that the suite is complete.
+
+## The actual lesson
+
+AI-assisted tools compress the distance between an idea and something that looks real to zero. That's genuinely useful — it means product and UX decisions get tested before a single line of production code exists. But it also means the visual gap between "prototype" and "shipped" has collapsed while the engineering gap — state, persistence, typed contracts, a build and release pipeline — hasn't moved at all. Mistaking the first collapse for the second is the actual failure mode, not AI-assisted prototyping itself.
+
+If you're deciding how much of your own MVP needs to be a full app versus a content-first site before you build anything, [the React, TypeScript and Node.js stack I recommend for MVPs](/blog/react-typescript-node-mvp-stack/) covers that decision in more depth. If you're sitting on a prototype right now and need help deciding what actually has to be rebuilt versus what can be ported, that's exactly the kind of scoping call an [AI Clarity Bootstrap workshop](/services/mvp-bootstrapping-workshop/) or [web project coaching](/services/web-project-coaching/) session is for.
+
+## FAQ
+
+### Is a high-fidelity AI-generated prototype the same as a working app?
+
+No. A prototype proves a visual direction and a flow. A working app needs real data contracts, state management, error handling, persistence and a build pipeline — none of which a prototype commits to.
+
+### Should I throw away the prototype once development starts?
+
+No. Keep it as the UX/visual source of truth and port its tokens and screens deliberately into the real app, rather than copying its code, which was never written to run in production.
+
+### Is Rova finished?
+
+No. It is an in-progress React Native app with its core navigation, auth and trip-creation flows built against a design reference; several features called out in the product spec, like payments and direct booking, are explicitly deferred.

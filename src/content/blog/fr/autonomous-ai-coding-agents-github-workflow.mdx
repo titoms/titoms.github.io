@@ -1,0 +1,107 @@
+---
+title: "D'une issue GitHub à une pull request : orchestrer des agents de code IA autonomes"
+metaTitle: "Issue vers pull request : orchestrer des agents de code IA autonomes"
+description: "Le cycle de vie opérationnel derrière mon expérimentation agentic-workstation : admettre une issue GitHub, isoler un worker dans un worktree, superviser l'exécution, valider le diff et arriver à une pull request réellement relisible."
+publishedAt: 2026-11-07
+tags: ["Agents IA", "GitHub", "Orchestration d'agents", "Développement autonome"]
+language: "fr"
+category: "ai-agents"
+faqs:
+  - question: "Ce workflow est-il totalement autonome aujourd'hui ?"
+    answer: "Non. L'admission, la création du worktree, l'exécution et la validation peuvent tourner sans supervision sur des tâches bornées, mais la décision de merge et tout ce qui touche aux secrets, au déploiement ou aux migrations de schéma restent soumis à une approbation humaine."
+  - question: "Faut-il un Control Plane pour essayer cette approche ?"
+    answer: "Non. Le cycle fonctionne avec un seul agent CLI, un worktree par issue et GitHub Actions qui exécute vos checks existants. Un Control Plane ne devient rentable qu'à partir du moment où vous gérez plusieurs tâches concurrentes et où vous récupérez manuellement après chaque interruption."
+  - question: "Que se passe-t-il si un worker échoue en cours de route ?"
+    answer: "L'exécution doit s'arrêter plutôt que deviner. Un checkpoint enregistre ce qui a été tenté et ce qui a été validé, pour que la prochaine tentative reparte d'un état connu plutôt que de reconstruire l'historique à partir d'un diff partiel."
+---
+
+Un agent de code capable de lire un dépôt et d'écrire une pull request n'est pas la même chose qu'un workflow que l'on peut laisser tourner sans surveillance. L'écart entre les deux, c'est un cycle de vie : une manière d'admettre une tâche, de borner ce qu'un agent peut toucher, de superviser l'exécution, et de décider — avec des preuves, pas une impression — si le résultat est mergeable.
+
+Ce texte décrit le cycle de vie que je fais tourner dans `agentic-workstation`, mon expérimentation pour laisser Codex, Claude Code et OpenCode travailler d'une issue GitHub à une pull request avec une supervision limitée. Pour la distinction modèle/agent/harness qui sous-tend tout ça, voir [le harness engineering pour des agents fiables](/fr/blog/harness-engineering-agents-ia-fiables/) ; pour l'environnement lui-même, voir [mon environnement Linux multi-provider](/fr/blog/setup-developpement-ia-omarchy-codex-claude-opencode/). Cet article se concentre sur la boucle opérationnelle entre les deux : comment une tâche passe concrètement d'une issue à un diff relisible.
+
+## Pourquoi le prompting seul ne suffit pas à l'échelle
+
+Une session prompt-réponse unique fonctionne pour une modification bornée. Elle cesse de fonctionner dès que plusieurs tâches tournent sans que quelqu'un surveille chacune d'elles, parce que rien dans cette session ne répond à trois questions : de quelle tâche s'agit-il, qu'est-elle autorisée à toucher, et comment sait-on qu'elle est terminée. Sans ces réponses, une deuxième tâche démarrée pendant que la première n'est pas finie peut corrompre un état partagé, et une session qui plante ne laisse aucune trace de ce qu'elle a déjà tenté.
+
+Le cycle ci-dessous existe pour répondre explicitement à ces trois questions, avant qu'un worker n'écrive la moindre ligne.
+
+## Le cycle, étape par étape
+
+```txt
+Issue GitHub
+  → Admission      (la tâche est-elle éligible ? périmètre borné, pas d'accès aux secrets)
+  → Worktree        (répertoire + branche isolés, créés depuis un commit connu)
+  → Exécution       (l'agent lit le contexte, édite les fichiers, lance ses checks locaux)
+  → Vérification     (validation indépendante : tests, lint, revue du diff)
+  → Pull request    (branche poussée, PR ouverte, description générée)
+  → Revue humaine   (approuver, demander des changements, ou fermer)
+  → Reprise         (checkpoint en cas d'interruption, reprise ou échec déclaré)
+```
+
+### Admission : toutes les issues ne sont pas éligibles
+
+Une issue devient une tâche seulement si son périmètre est suffisamment borné pour limiter le rayon d'action d'un agent. En pratique : une condition d'acceptation claire, aucun besoin de toucher aux secrets ou à la configuration de déploiement, et une taille réaliste — « corriger le lien cassé dans le README » est éligible, « refondre le flux d'authentification » ne l'est pas. L'admission est le point où se fait l'essentiel de la réduction de risque, parce qu'il est bien moins coûteux de rejeter une tâche non bornée que d'en superviser l'exécution.
+
+### Worktree : isoler avant d'exécuter
+
+Chaque tâche admise reçoit son propre worktree Git et sa propre branche, créés depuis un commit connu plutôt que depuis l'état d'un checkout local quelconque. Je l'ai appris à mes dépens : créer un worktree depuis un `main` local périmé peut faire démarrer une tâche depuis le mauvais état.
+
+```bash
+git fetch origin main
+git worktree add ../worktrees/task-123 -b task/123 origin/main
+```
+
+Cela supprime une classe de divergence de branche. Cela ne rend pas la tâche correcte pour autant — tests, revue et vérification de branche restent nécessaires après coup.
+
+### Exécution : une tâche bornée, pas une session ouverte
+
+Le worker — Codex, Claude Code ou OpenCode selon la tâche — reçoit l'issue, le contexte pertinent du dépôt, et une surface d'outils limitée. Il n'a volontairement pas les mêmes permissions que l'infrastructure qui l'entoure. Cette séparation mérite d'être détaillée à part.
+
+#### Le worker et le runner ne sont pas la même chose
+
+Le worker qui édite le code doit avoir moins de permissions que le runner (l'infrastructure qui supervise) qui valide et merge ce code. Concrètement, dans mon setup, le worker peut lire le dépôt, éditer des fichiers dans son worktree et lancer des checks locaux ; il ne peut pas pousser vers les branches protégées, approuver sa propre pull request, ni exécuter des opérations Git destructrices. C'est le runner — pas le worker — qui possède l'exécution des tests pour la décision de merge, la protection de branche et le push final. Le principe : accorder à un agent uniquement la capacité dont sa tâche a besoin, pas celle que l'infrastructure se trouve avoir.
+
+### Vérification : valider indépendamment de ce que le worker affirme
+
+Un worker qui rapporte « les tests passent » fait une affirmation, pas une preuve. Le runner relance les checks qui comptent — la suite de tests du projet, le lint, le build — contre l'état réel du worktree, et inspecte le diff pour ce qu'une suite de tests ne détecte pas : des fichiers non liés à la tâche touchés, un périmètre qui dépasse l'issue, des patterns qui ne correspondent pas au reste du code. La distinction qui compte ici est entre « le worker a répondu » et « le travail est validé ». Seule la seconde situation autorise la production d'une pull request.
+
+### Pull request : une demande, pas une annonce
+
+Un check runner qui passe produit une pull request avec une description générée — ce que l'issue demandait, ce qui a changé, ce qui a été lancé pour valider — poussée depuis la branche de la tâche. C'est explicitement une demande de revue humaine, pas un merge. Certaines pull requests de ce workflow ont été mergées après des contrôles stricts ; cela ne veut pas dire que l'infrastructure est totalement autonome ou stabilisée. Cela veut dire qu'une tâche précise et bornée a passé un ensemble précis de checks.
+
+### Revue humaine : la décision qui reste humaine
+
+La protection de branche et les revues obligatoires ne sont pas une friction à contourner ; c'est le point où le jugement produit, la cohérence architecturale et la tolérance au risque — des choses qu'aucune suite de tests n'encode — s'appliquent. Le modèle hybride que j'utilise : la lecture locale, l'analyse, les tests et la préparation de la PR peuvent tourner sans supervision ; tout ce qui touche aux secrets, au déploiement, à la suppression ou aux migrations de schéma attend une approbation humaine explicite.
+
+### Reprise : traiter l'interruption comme un cas normal, pas une exception
+
+Les workers timeoutent, les quotas s'épuisent, les sessions sont interrompues. Les modes de défaillance réels que j'ai rencontrés incluent des timeouts de workers, des runs qui n'ont produit aucune écriture effective, des sessions interactives concurrentes qui entrent en collision avec un run planifié, et des régressions qui n'apparaissaient qu'après un run censé être propre. Un checkpoint — ce qui a été tenté, ce qui a été validé, l'état réel de la branche — transforme « quelque chose a cassé, on recommence » en « on reprend depuis le dernier point connu, ou on s'arrête et on le dit ». Traiter les agents comme des composants qui peuvent échouer, plutôt que comme des développeurs virtuels infaillibles, c'est ce qui rend le reste du cycle tenable.
+
+## Erreurs fréquentes
+
+- Donner au worker les mêmes permissions que le runner, de sorte qu'il ne reste aucune vérification indépendante pour attraper un mauvais diff.
+- Faire confiance à l'auto-déclaration « terminé » d'un worker au lieu de relancer la validation contre l'état réel du dépôt.
+- Créer les worktrees depuis une branche locale plutôt que depuis une référence connue et fetchée.
+- Admettre des issues ouvertes dont le périmètre n'a aucune borne réaliste.
+- Traiter une PR mergée comme une preuve de fiabilité du système, alors que c'est la preuve qu'une tâche bornée a passé un ensemble de checks.
+- Se passer d'un chemin de reprise, ce qui transforme chaque interruption en investigation manuelle.
+
+## Où en est ce cycle aujourd'hui
+
+La séparation des tâches par worktrees, la validation indépendante par le runner et la revue humaine explicite sont les parties de ce cycle que je qualifierais de solides. Le fonctionnement complètement autonome sur de nombreuses tâches concurrentes — la file d'admission, le checkpointing et le rejeu — reste expérimental ; voir [le harness engineering](/fr/blog/harness-engineering-agents-ia-fiables/) pour l'état de cette partie de l'architecture. La séparation des permissions entre worker et runner est aussi la première couche d'une question de sécurité plus large — ce qu'un agent peut atteindre, et ce qui doit l'arrêter — que je détaille dans [une checklist pratique de sécurisation des agents de code IA](/fr/blog/ai-coding-agent-security-checklist/).
+
+Si vous voulez de l'aide pour mettre en place ce type de workflow sans le sur-construire pour une équipe qui n'a pas encore besoin d'une file d'admission, le [coaching projet web](/fr/services/web-project-coaching/) ou la [formation IA pour développeurs](/fr/formations/ia-developpeurs/) sont les points de départ pertinents.
+
+## FAQ
+
+### Ce workflow est-il totalement autonome aujourd'hui ?
+
+Non. L'admission, la création du worktree, l'exécution et la validation peuvent tourner sans supervision sur des tâches bornées, mais la décision de merge et tout ce qui touche aux secrets, au déploiement ou aux migrations de schéma restent soumis à une approbation humaine.
+
+### Faut-il un Control Plane pour essayer cette approche ?
+
+Non. Le cycle fonctionne avec un seul agent CLI, un worktree par issue et GitHub Actions qui exécute vos checks existants. Un Control Plane ne devient rentable qu'à partir du moment où vous gérez plusieurs tâches concurrentes et où vous récupérez manuellement après chaque interruption.
+
+### Que se passe-t-il si un worker échoue en cours de route ?
+
+L'exécution doit s'arrêter plutôt que deviner. Un checkpoint enregistre ce qui a été tenté et ce qui a été validé, pour que la prochaine tentative reparte d'un état connu plutôt que de reconstruire l'historique à partir d'un diff partiel.

@@ -1,0 +1,91 @@
+---
+title: "Seguridad de agentes de código IA: una checklist práctica de hardening"
+metaTitle: "Checklist de seguridad para agentes de código IA: aislamiento y permisos"
+description: "Una checklist agnóstica de herramienta para endurecer agentes de código IA: aislamiento de filesystem, proceso y red, mínimo privilegio, gestión de credenciales, acceso MCP, y qué demuestra realmente un test de confinamiento superado."
+publishedAt: 2026-11-07
+tags: ["Agentes IA", "Seguridad", "Aislamiento", "Permisos"]
+language: "es"
+category: "ai-agents"
+faqs:
+  - question: "¿Un archivo de configuración o una base de datos dedicada bastan para aislar un agente?"
+    answer: "No. Reduce una fuente de herencia no deseada, pero el aislamiento de configuración es solo una de las seis categorías detalladas abajo. No es, por sí solo, una frontera de sandbox a nivel de sistema."
+  - question: "¿Esta checklist aplica solo a OpenCode?"
+    answer: "No. Está escrita para ser agnóstica de herramienta. El caso de OpenCode es un único dato; las categorías (filesystem, proceso, red, credenciales, herramientas, permisos) aplican a Claude Code, Codex y cualquier otro agente de código con acceso a shell y archivos."
+  - question: "¿Qué demuestra realmente un test de confinamiento que pasa?"
+    answer: "Que un intento de escape concreto fue bloqueado en un entorno concreto. No demuestra seguridad general, ni cubre automáticamente un nuevo provider, una versión de CLI, un plugin o un sistema operativo distinto."
+---
+
+Un asistente de IA conversacional que redacta texto es una superficie de bajo riesgo. Un agente de código con acceso a shell y filesystem no está en la misma categoría de riesgo, porque puede leer, escribir y ejecutar, a menudo con los permisos y variables de entorno que su proceso resulta heredar. Tratar a ambos igual es el error de seguridad más común que veo.
+
+Esto es una checklist, no una presentación de producto. Está organizada en seis categorías de aislamiento, porque mezclarlas es precisamente lo que lleva a creer que un solo ajuste ya deja a un agente «en sandbox» cuando no es así.
+
+## Por qué los agentes de código son una categoría de riesgo distinta
+
+El peor caso de un asistente conversacional es una mala respuesta. El peor caso de un agente de código es una mala respuesta con una terminal: una lectura de archivo no prevista, un comando destructivo, una credencial filtrada a través de una llamada a herramienta, una dependencia descargada de una fuente inesperada. El acceso que hace útil a un agente —leer tu repositorio, correr tus tests, llamar a tus herramientas— es el mismo acceso que lo vuelve peligroso si está mal configurado. Endurecerlo significa ser explícito sobre lo que puede alcanzar, no suponer que un valor por defecto razonable ya se encargó de eso.
+
+## Seis categorías de aislamiento, no una sola
+
+Es tentador tratar el «aislamiento» como una sola casilla. No lo es. Cada categoría de abajo falla independientemente de las demás, y un ajuste fuerte en una no compensa uno débil en otra.
+
+### 1. Aislamiento de configuración
+
+¿El agente carga solo la configuración que pretendías, o también fusiona ajustes globales, remotos, organizativos o cacheados de una ejecución anterior? Muchos CLIs de agentes fusionan configuración desde varias fuentes —global, proyecto, entorno, remota, administrada— por diseño. Proporcionar un archivo de configuración local no demuestra que las demás fuentes hayan desaparecido. Verifica la configuración *efectiva* en tiempo de ejecución, no el archivo que escribiste.
+
+### 2. Aislamiento de datos
+
+¿El agente obtiene un espacio de trabajo limpio, o hereda historial, cachés, sesiones e índices de una ejecución anterior o un contexto distinto? Un worker que reutiliza silenciosamente la caché de otra sesión puede filtrar información entre límites de tareas que se supone estaban separados. Un directorio de datos dedicado y descartable por tarea cierra esto.
+
+### 3. Aislamiento de credenciales
+
+¿El agente tiene exactamente las credenciales que su tarea necesita, o hereda por defecto tus variables de entorno personales, tus helpers de Git y tus sockets de agente? Un secreto ausente debe seguir ausente en lugar de completarse silenciosamente desde una variable heredada. Acota las credenciales por tarea, con una vida limitada, y nunca asumas que un agente no intentará usar lo que haya en su entorno.
+
+### 4. Aislamiento de herramientas y plugins (incluido MCP)
+
+Cada plugin, extensión o servidor MCP al que el agente pueda acceder necesita una fuente conocida, un propósito declarado y permisos compatibles con la tarea —no «ya estaba instalado». Las conexiones MCP en particular tienden a acumularse: un servidor de acceso a base de datos añadido para un proyecto, una integración de tickets añadida para otro, todos accesibles desde cualquier sesión de agente salvo que se acoten explícitamente. Desactiva lo que la tarea actual no necesita en lugar de dejar todo activado por defecto.
+
+### 5. Aislamiento de proceso y filesystem
+
+¿Puede el proceso del agente ver o modificar algo fuera de su directorio de trabajo designado? Un permiso a nivel de aplicación («no escribas fuera de esta carpeta») no es la misma garantía que una frontera a nivel de sistema (un usuario separado, un montaje restringido, un contenedor). La capa de aplicación puede ser eludida por un bug o una llamada a herramienta inesperada; la capa de sistema se aplica independientemente de lo que la aplicación crea permitir.
+
+### 6. Aislamiento de red
+
+¿Puede el agente alcanzar endpoints arbitrarios, o solo los que su tarea requiere? Un permiso declarado («denegar acceso a red») es una política; la frontera realmente aplicada es lo que importa, y ambas cosas no son automáticamente lo mismo. Verifica la accesibilidad de red directamente en lugar de confiar en la configuración que dice restringirla.
+
+## La checklist
+
+- [ ] Inspeccionar la configuración *efectiva* en tiempo de ejecución, no solo el archivo que proporcionaste — las fuentes fusionadas pueden reintroducir ajustes que creías haber eliminado.
+- [ ] Dar a cada tarea un directorio de datos dedicado y descartable — sin historial, caché ni estado de sesión compartido entre ejecuciones sin relación.
+- [ ] Acotar las credenciales por tarea con una vida limitada; nunca confiar en «el secreto no estaba definido, así que todo bien» sin comprobar las variables de entorno heredadas.
+- [ ] Auditar cada plugin y servidor MCP activado por su fuente, su propósito y si la tarea actual realmente lo necesita.
+- [ ] Separar los permisos de escritura del agente de los de merge/despliegue de la infraestructura — la entidad que edita código no debería ser la que lo aprueba.
+- [ ] Aplicar las fronteras de filesystem a nivel de sistema (usuario, montaje, contenedor), no solo mediante un ajuste de aplicación.
+- [ ] Verificar la accesibilidad de red directamente en lugar de confiar en una política «deny» declarada.
+- [ ] Definir un valor por defecto fail-closed: un provider inesperado, un plugin no autorizado, una credencial heredada o un permiso demasiado amplio debería impedir que el agente arranque, no solo quedar registrado.
+- [ ] Ejecutar tests de confinamiento contra intentos de escape concretos (leer fuera del directorio de trabajo, reutilizar una credencial heredada, alcanzar un endpoint no autorizado) y documentar exactamente qué cubre y qué no cubre cada test.
+- [ ] Repetir la auditoría después de cualquier actualización de CLI, plugin o provider — las garantías de aislamiento no se mantienen estables entre versiones por defecto.
+
+## Caso de estudio: lo que un arreglo «solo de configuración» no cubre
+
+Me topé exactamente con este problema —«el aislamiento de configuración parece suficiente, pero no lo es»— trabajando en el aislamiento de workers de OpenCode. Un worker que parecía acotado seguía heredando configuración global y datos organizativos, porque proporcionar un archivo de configuración local no cancelaba las demás fuentes que OpenCode fusiona. El arreglo explorado —una base de datos dedicada y aislada mediante `OPENCODE_DB`, además de desactivar componentes externos innecesarios— abordaba las categorías 1 y 2 anteriores. No abordaba, por sí solo, el aislamiento de procesos, filesystem o red, que es exactamente el motivo de mantener las seis categorías separadas en lugar de declarar el problema resuelto tras corregir solo una. El incidente completo, el método de diagnóstico y lo que quedó sin verificar están en [el informe de campo sobre el aislamiento de OpenCode](/es/blog/securiser-agents-code-opencode-isolation/).
+
+## Qué demuestra un test superado — y qué no
+
+Un test de confinamiento que bloquea un intento de escape en un entorno demuestra que ese escenario fue bloqueado en ese entorno. No demuestra seguridad general, y no dice nada sobre un nuevo provider, una actualización de CLI, un plugin recién activado o un sistema operativo distinto. Trata cada test de confinamiento en verde como evidencia acotada, no como certificación — y vuelve a correr los tests relevantes cada vez que alguna de esas variables cambie.
+
+Para el entorno que esta checklist asume, ver [mi workstation Linux multi-provider](/es/blog/setup-developpement-ia-omarchy-codex-claude-opencode/); para la capa arquitectónica que hace cumplir estas fronteras durante la ejecución, ver [harness engineering para agentes fiables](/es/blog/harness-engineering-agents-ia-fiables/).
+
+Si necesitas auditar un workflow de desarrollo asistido por IA existente contra esta checklist, el [acompañamiento técnico](/es/services/web-project-coaching/) o la [formación IA para desarrolladores](/es/formations/ia-developpeurs/) son los puntos de partida adecuados.
+
+## FAQ
+
+### ¿Un archivo de configuración o una base de datos dedicada bastan para aislar un agente?
+
+No. Reduce una fuente de herencia no deseada, pero el aislamiento de configuración es solo una de las seis categorías detalladas arriba. No es, por sí solo, una frontera de sandbox a nivel de sistema.
+
+### ¿Esta checklist aplica solo a OpenCode?
+
+No. Está escrita para ser agnóstica de herramienta. El caso de OpenCode es un único dato; las categorías (filesystem, proceso, red, credenciales, herramientas, permisos) aplican a Claude Code, Codex y cualquier otro agente de código con acceso a shell y archivos.
+
+### ¿Qué demuestra realmente un test de confinamiento que pasa?
+
+Que un intento de escape concreto fue bloqueado en un entorno concreto. No demuestra seguridad general, ni cubre automáticamente un nuevo provider, una versión de CLI, un plugin o un sistema operativo distinto.

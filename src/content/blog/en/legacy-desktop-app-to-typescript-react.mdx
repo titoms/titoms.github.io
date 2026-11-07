@@ -1,0 +1,69 @@
+---
+title: "Modernizing a Legacy Desktop Application with TypeScript, React and IndexedDB"
+metaTitle: "Modernizing a Legacy Desktop App with TypeScript, React and IndexedDB"
+description: "Early-stage notes from Cyberfoot Web, a project to bring a 2010 Delphi football management game to the browser: what discovery actually looks like, the architecture decisions made before writing a simulation engine, and why 'coming soon' beats a fake button."
+publishedAt: 2026-11-07
+tags: ["TypeScript", "React", "Legacy modernization", "IndexedDB"]
+language: "en"
+category: "projects-case-studies"
+faqs:
+  - question: "Has Cyberfoot Web's simulation engine been reimplemented yet?"
+    answer: "No. The project is currently in the discovery and architecture-planning phase: the original binary and reference screenshots have been collected, and a UI-kit/design system has been drafted from them. Reverse-engineering the actual game logic and writing the TypeScript simulation engine have not started."
+  - question: "Does modernizing a legacy app mean decompiling and reusing its code?"
+    answer: "No, and that's a legal problem as much as a technical one. The approach here is to observe behavior from the original binary and screenshots and reimplement it from that observation, not to extract or reuse the original Delphi source or assets."
+  - question: "Why design the UI before the simulation engine exists?"
+    answer: "Because the UI's job here is partly to be honest about what's implemented. A design system with an explicit rule that unimplemented screens show a plain status instead of a fake interactive button forces that honesty from the first screen, before any game logic exists to hide behind."
+comingSoon: false
+---
+
+Most "modernize this legacy app" projects start with an assumption that turns out to be false: that the hard part is translating old code into new code. It isn't. The hard part is that nobody currently alive, including the person asking for the modernization, can fully state what the old app actually does — only what they remember it doing, which is a different thing and quietly wrong in specific places.
+
+Cyberfoot Web is my project to bring Cyberfoot 2010, a Delphi-based football management game, into a browser as a TypeScript/React application. It's early — genuinely early, not "early" as a hedge — and that stage is exactly what's worth writing about, because the discovery work happening right now is the part that determines whether the eventual simulation engine is a faithful reimplementation or a plausible-looking guess.
+
+## What exists right now
+
+Three things, honestly: the original game's executable and assets, twenty unmodified reference screenshots walking through the game's folders, menus and core gameplay screens (club selection, transfer offers, finances, league tables, tactics, live match), and a drafted UI-kit — a design system plus roughly fifteen conceptual mockup screens — built from those screenshots.
+
+What doesn't exist yet: any reverse-engineering findings, any TypeScript simulation code, any React implementation of actual game mechanics, any IndexedDB persistence. Writing this article as if those existed because the architecture is already decided would be exactly the kind of unverified claim worth avoiding.
+
+## The discovery principle that's already paying off
+
+The design system drafted from the screenshots has one rule baked in from the start: screens without an implemented mechanic show an honest "coming soon" state, with no decorative button pretending to do something it doesn't. That sounds like a small UI convention. It's actually a discipline that forces an honest inventory of what's real — a mockup where every screen "works" via fake interactivity is exactly how a team convinces itself more is built than actually is, and that's the failure mode this project is explicitly designing against before a single line of simulation logic exists.
+
+The same screenshots that fed the design system also carry a harder-won observation: some original mechanics visible in the captures are deliberately *not* being implemented in the first version. Deciding what to leave out is itself a product decision, made easier by having the real screens in front of you rather than working from memory of what the game did fifteen years ago.
+
+## The architecture decisions made ahead of the code
+
+Even without a line of simulation code written, a few decisions are already fixed, because they're cheap to decide early and expensive to retrofit:
+
+**Separate the simulation engine from the UI entirely.** Domain logic — match simulation, transfers, league progression — is planned as its own TypeScript layer with explicit domain models, independently testable from any React component. This is the standard argument for separating domain logic from presentation, and it matters more here than usual: a legacy game's rules are going to be reverse-engineered incrementally, screen by screen and behavior by behavior, and a simulation layer that isn't entangled with UI code is the only way to add a newly-discovered rule without touching rendering code that has nothing to do with it.
+
+**No backend for the MVP.** This is a single-player management game; a server only earns its complexity once there's a feature that genuinely needs one (multiplayer leagues, cloud save sync). Starting backend-free isn't a cost-cutting shortcut here, it's the correct default until a concrete requirement contradicts it.
+
+**IndexedDB for save data, versioned from day one.** A save-game format that can't evolve is a save-game format that breaks the first time the simulation model changes. Planning schema versioning and migration before writing the first save, rather than after the first user complaint about a lost save, is the cheap time to make that decision.
+
+**Desktop-first, explicitly.** The design system states this directly: the original game's dashboard-and-tables density doesn't need to be mobile-first to succeed, and pretending otherwise this early would mean designing for a constraint that isn't actually a current requirement.
+
+## The legal line this project is deliberately drawing
+
+Reverse-engineering a legacy application for a personal, non-commercial modernization is a different thing than extracting and reusing its assets or source, and the project's own reference material is explicit about the distinction: screenshots document *observed behavior*, not code, and the stated approach is to reimplement what's observed rather than decompile and port the original Delphi binary. That's the clean-room principle in practice — the simulation engine, when it's written, will be new code written against observed rules, not translated legacy code, and no original art, audio or proprietary assets from Cyberfoot 2010 are going into the shipped app.
+
+## Why write this up at the discovery stage instead of waiting
+
+Because the discovery stage is where the real decisions get made, and most writeups about legacy modernization skip straight to "and then we rebuilt it in React," which makes the actual engineering look like a translation exercise. It isn't. Deciding what's in scope for v1, what counts as faithful versus what's better left out, and how to be honest in the UI about what isn't built yet — all of that happens before the simulation engine exists, and all of it determines whether the eventual rebuild is trustworthy.
+
+If you're sitting on a legacy codebase or an old desktop app and need to figure out what actually has to be preserved versus what can be redesigned, that scoping conversation is exactly what a [web project coaching](/services/web-project-coaching/) session is built for. If the shape of the rebuild is already clear and what's missing is implementation time, a [full-stack development day](/services/full-stack-development-day/) covers that.
+
+## FAQ
+
+### Has Cyberfoot Web's simulation engine been reimplemented yet?
+
+No. The project is currently in the discovery and architecture-planning phase: the original binary and reference screenshots have been collected, and a UI-kit/design system has been drafted from them. Reverse-engineering the actual game logic and writing the TypeScript simulation engine have not started.
+
+### Does modernizing a legacy app mean decompiling and reusing its code?
+
+No, and that's a legal problem as much as a technical one. The approach here is to observe behavior from the original binary and screenshots and reimplement it from that observation, not to extract or reuse the original Delphi source or assets.
+
+### Why design the UI before the simulation engine exists?
+
+Because the UI's job here is partly to be honest about what's implemented. A design system with an explicit rule that unimplemented screens show a plain status instead of a fake interactive button forces that honesty from the first screen, before any game logic exists to hide behind.

@@ -1,0 +1,209 @@
+---
+title: "Migrer de JavaScript à TypeScript : guide pratique avec React"
+metaTitle: "Migrer JavaScript vers TypeScript : guide pratique avec React"
+description: "Un guide progressif et basé sur du code réel pour migrer une application JavaScript vers TypeScript et React : types, generics, validation runtime et erreurs fréquentes, à partir des exercices d'une formation de deux jours."
+publishedAt: 2026-11-07
+tags: ["TypeScript", "React", "Migration", "Formation"]
+language: "fr"
+category: "training-tutorials"
+faqs:
+  - question: "TypeScript valide-t-il les données reçues d'une API à l'exécution ?"
+    answer: "Non. Les types TypeScript disparaissent à la compilation. Une réponse typée Equipment[] peut très bien avoir une forme différente à l'exécution — il faut un garde de type ou une bibliothèque de validation pour le vérifier."
+  - question: "Faut-il migrer toute une application vers TypeScript d'un coup ?"
+    answer: "Non. Un module hérité peut rester en JavaScript et recevoir un fichier de déclaration .d.ts écrit à la main à côté, pour que le reste du code bénéficie d'un typage complet sans réécriture risquée en une seule fois."
+  - question: "Le type any est-il parfois acceptable ?"
+    answer: "Rarement, et en général seulement comme marqueur temporaire pendant une migration. unknown est presque toujours le meilleur défaut — il force à restreindre le type avant d'utiliser la valeur, au lieu de désactiver silencieusement les vérifications."
+---
+
+La plupart des guides « migrer vers TypeScript » montrent des extraits isolés qui ne se connectent à rien. Celui-ci suit un seul code réel — les exercices que j'utilise dans une formation de deux jours en TypeScript et React pour des développeurs expérimentés venant d'un autre langage typé — depuis une application JavaScript classique jusqu'à son équivalent React et TypeScript. Le [dépôt public](https://github.com/titoms/cours-typescript-starter) contient les starters et les exercices ; les exemples précis ci-dessous viennent de ses implémentations de référence `day-1-vanilla` et `day-2-react`.
+
+L'application elle-même est volontairement petite : une liste d'équipements avec recherche, filtrage par catégorie et un statut modifiable. Assez petite pour être lue de bout en bout, assez réaliste pour rencontrer les problèmes qui se posent vraiment lors d'une migration.
+
+## Pourquoi migrer, et ce que TypeScript apporte réellement
+
+TypeScript ne fait pas tourner JavaScript plus vite et ne détecte pas d'erreurs à l'exécution par lui-même — les types disparaissent complètement après compilation. Ce qu'il apporte, c'est un retour plus précoce : une faute de frappe dans un nom de propriété, une fonction appelée avec la mauvaise forme d'argument, ou un cas oublié dans un switch sont détectés pendant l'écriture du code, pas quand un utilisateur tombe dessus. Pour une petite application qu'une seule personne maintient, c'est un confort. Pour une équipe, ou pour un code que vous retoucherez encore dans un an, c'est la différence entre un refactoring auquel on peut faire confiance et un refactoring qu'il faut revérifier partout à la main.
+
+## Commencer par la forme des données, pas par toute l'application
+
+La version vanilla n'a aucun contrat explicite pour ce à quoi ressemble un « équipement » — c'est juste un objet littéral, cohérent par convention :
+
+```js
+// day-1-vanilla/src/domain/status.js
+export const STATUSES = ['active', 'maintenance', 'inactive'];
+```
+
+La première vraie étape de migration n'est pas de convertir des fichiers — c'est d'écrire le contrat qui était auparavant implicite, sous forme d'alias de type et d'interface :
+
+```ts
+// day-2-react/src/domain/types.ts
+export type EquipmentStatus = 'active' | 'maintenance' | 'inactive';
+export type StatusFilter = EquipmentStatus | 'all';
+
+export interface Equipment {
+  readonly id: number;
+  name: string;
+  category: string;
+  status: EquipmentStatus;
+  description?: string;
+}
+```
+
+`EquipmentStatus` est une union de littéraux de chaîne : seules ces trois valeurs sont valides, pas n'importe quelle chaîne. `readonly id` documente le fait que l'identifiant ne doit pas être réassigné après création. Le `description?` optionnel correspond aux données réelles — certains équipements en ont une, d'autres non. Rien de tout cela ne change le comportement pour l'instant. Cela donne au compilateur quelque chose contre quoi vérifier chaque ligne suivante.
+
+## Rendre les états invalides irreprésentables dans les fonctions
+
+Une fois la forme établie, les signatures de fonction peuvent l'utiliser plutôt que de faire confiance à l'appelant :
+
+```ts
+// day-2-react/src/domain/status.ts
+export function statusLabel(status: EquipmentStatus): string {
+  switch (status) {
+    case 'active':
+      return 'En service';
+    case 'maintenance':
+      return 'En maintenance';
+    case 'inactive':
+      return 'Hors service';
+    default: {
+      // Ici `status` est de type `never` : tous les cas sont traités.
+      // Si un statut est ajouté à l'union, cette affectation ne compile plus.
+      const unhandled: never = status;
+      return unhandled;
+    }
+  }
+}
+```
+
+Cette affectation à `never` fait un vrai travail : c'est une garantie à la compilation que tous les membres de l'union `EquipmentStatus` ont un cas. Ajoutez un quatrième statut à l'alias de type et oubliez de mettre à jour cette fonction, et le build échoue dans la branche `default` — pas à l'exécution, en production, quand un utilisateur tombe sur le cas non traité.
+
+## TypeScript ne vérifie pas les données qu'il n'a pas créées
+
+C'est la partie que les guides de migration passent sous silence, et c'est celle qui cause réellement des incidents : TypeScript fait confiance au type que vous donnez à une valeur — il ne le vérifie pas. Une valeur venant de `fetch`, de `JSON.parse`, ou de toute source externe est `unknown` au mieux, et la forcer avec `as Equipment` ne vérifie rien ; cela dit juste au compilateur d'arrêter de se plaindre.
+
+Le service simulé du dépôt de formation rend cela explicite en typant la réponse brute en `unknown` et en écrivant une vraie vérification à l'exécution :
+
+```ts
+// day-2-react/src/services/equipment-service.ts
+export function isEquipment(value: unknown): value is Equipment {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  return (
+    'id' in value &&
+    typeof value.id === 'number' &&
+    'name' in value &&
+    typeof value.name === 'string' &&
+    'category' in value &&
+    typeof value.category === 'string' &&
+    'status' in value &&
+    isEquipmentStatus(value.status) &&
+    (!('description' in value) || typeof value.description === 'string')
+  );
+}
+
+export function parseEquipments(data: unknown): Equipment[] {
+  if (!Array.isArray(data) || !data.every(isEquipment)) {
+    throw new Error('Réponse du serveur invalide : format inattendu.');
+  }
+  return data;
+}
+```
+
+`value is Equipment` est un prédicat de type : une fois que `isEquipment` renvoie `true`, TypeScript restreint `value` à `Equipment` pour le reste de ce chemin de code. C'est le pattern à utiliser partout où des données non typées entrent dans votre application — une réponse d'API, `localStorage`, un paramètre de requête, un payload de webhook. Au-delà de quelques champs, une bibliothèque de validation (Zod, Valibot) fera cela plus concisément que des gardes écrits à la main, mais le principe reste le même : un type est une promesse à la compilation, et quelque chose doit vérifier qu'elle tient à l'exécution.
+
+## Garder un module hérité en JavaScript, délibérément
+
+Il n'est pas nécessaire de convertir chaque fichier pour migrer un projet. Le dépôt de formation laisse délibérément un module en JavaScript pur — un helper de normalisation de texte censé appartenir à « une autre équipe » dans le cadre de l'exercice — et lui donne à la place un fichier de déclaration écrit à la main :
+
+```ts
+// day-2-react/src/legacy/text.d.ts
+// Déclaration écrite à la main pour le module JavaScript hérité text.js.
+// TypeScript lit ce fichier au lieu d'inférer des `any` à partir du .js ;
+// il décrit le contrat, le code exécuté reste celui de text.js.
+export declare function normalizeText(text: string): string;
+```
+
+```js
+// day-2-react/src/legacy/text.js — inchangé, reste en JavaScript
+export function normalizeText(text) {
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+}
+```
+
+TypeScript lit le fichier `.d.ts` pour les informations de type et laisse le code réellement exécuté dans `text.js` intact. C'est le compromis réaliste pour la plupart des migrations : choisir la frontière où un fichier devient « de confiance », décrire cette frontière, et ne pas forcer une conversion qui n'apporte rien sur un module que vous n'avez pas encore besoin de toucher.
+
+## Generics : écrire la fonction une fois, pas une fois par type
+
+La petite bibliothèque interne d'utilitaires du dépôt montre le cas de generics qui se présente vraiment en pratique — pas un exemple abstrait, une fonction utilisée dans toute l'application :
+
+```ts
+// day-2-react/src/lib/collections.ts
+// `T extends { id: number }` : T peut être n'importe quel type d'objet,
+// à condition de posséder un identifiant numérique.
+export function findById<T extends { id: number }>(items: readonly T[], id: number): T | undefined {
+  return items.find((item) => item.id === id);
+}
+
+// Trie une COPIE du tableau selon une propriété, par ordre croissant.
+// `keyof T` limite `key` aux noms de propriétés existants de T.
+export function sortByProperty<T>(items: readonly T[], key: keyof T): T[] {
+  return [...items].sort((a, b) => compareValues(a[key], b[key]));
+}
+```
+
+`T extends { id: number }` signifie que `findById` fonctionne sur n'importe quel type d'objet pourvu qu'il ait un `id` numérique — pas besoin d'écrire une fonction de recherche séparée par entité. `keyof T` dans `sortByProperty` restreint `key` aux noms de propriétés qui existent réellement sur `T`, donc `sortByProperty(equipments, 'nmae')` est une erreur à la compilation, pas un tri silencieux sur `undefined`. C'est exactement l'intérêt des generics : du code réutilisable qui reste précis, au lieu d'un code réutilisable qui dégénère vers `any`.
+
+## Migrer les composants : props et state reçoivent le même traitement
+
+Le passage de la manipulation DOM vanilla à React ne change pas les principes de typage — il les déplace simplement vers les props et le state. La version vanilla construit un badge en concaténant directement une classe CSS ; la version React type ce qu'un badge est autorisé à recevoir :
+
+```tsx
+// day-2-react/src/components/StatusBadge.tsx
+interface StatusBadgeProps {
+  status: EquipmentStatus;
+}
+
+export function StatusBadge({ status }: StatusBadgeProps) {
+  return <span className={`badge badge-${status}`}>{statusLabel(status)}</span>;
+}
+```
+
+Passez un `status` qui n'est pas l'une des trois valeurs valides, et cela échoue au point d'appel, dans votre éditeur, avant même que le composant ne soit rendu. Pour le state asynchrone — charger une liste d'équipements depuis le service simulé — le dépôt utilise une union discriminée plutôt que des booléens loading/error/data séparés qui peuvent diverger :
+
+```ts
+// day-2-react/src/hooks/useEquipments.ts
+export type EquipmentsState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'success'; equipments: Equipment[] };
+```
+
+Chaque membre de l'union porte exactement les données valides pour cet état — `message` n'existe que si `status` vaut `'error'`, `equipments` seulement si `status` vaut `'success'`. Un composant qui consomme ce state ne peut pas accidentellement lire `equipments` pendant que `status` vaut `'loading'` ; le compilateur ne l'autorise pas.
+
+## Erreurs fréquentes
+
+- Utiliser `any` pour faire disparaître une erreur plutôt que `unknown` plus un garde de type — `any` ne se contente pas de ne plus vérifier cette valeur, il désactive silencieusement la vérification partout où cette valeur circule ensuite.
+- Forcer une réponse `fetch` avec `as SomeType` et traiter cela comme une validation. Ce n'en est pas une ; c'est une instruction au compilateur d'arrêter de vérifier.
+- Convertir tous les fichiers en `.ts` en une seule passe sur un code réel, au lieu de choisir une frontière (comme le pattern `legacy/text.d.ts` ci-dessus) et migrer progressivement.
+- Écrire des types qui reflètent le schéma de la base de données plutôt que ce dont la fonction a réellement besoin — `Pick`, `Omit` et les autres types utilitaires existent justement pour ne pas avoir à choisir entre ces deux options.
+- Sauter la vérification d'exhaustivité (`never` dans un `default` de `switch`) et découvrir qu'un cas n'était pas traité via un rapport de bug plutôt qu'un échec de build.
+
+## Les limites
+
+Le système de types de TypeScript ne survit pas à la compilation, ne détecte pas les erreurs de logique qui sont correctes du point de vue des types, et ne remplace pas les tests — il restreint l'espace des erreurs qu'un vérificateur de types peut voir, ce qui est une garantie réelle mais bornée. Pour une équipe qui migre un code plus volumineux que l'exercice de formation, attendez-vous à ce que le vrai goulot d'étranglement soit les dépendances tierces non typées et les formes de données héritées ambiguës, pas les fonctionnalités du langage elles-mêmes.
+
+Si votre équipe migre un vrai code JavaScript et veut un second avis sur la stratégie de typage avant de s'y engager, le [coaching projet web](/fr/services/web-project-coaching/) ou la [formation React et TypeScript](/fr/formations/react-typescript/) sont faits exactement pour cela.
+
+## FAQ
+
+### TypeScript valide-t-il les données reçues d'une API à l'exécution ?
+
+Non. Les types TypeScript disparaissent à la compilation. Une réponse typée `Equipment[]` peut très bien avoir une forme différente à l'exécution — il faut un garde de type ou une bibliothèque de validation pour le vérifier.
+
+### Faut-il migrer toute une application vers TypeScript d'un coup ?
+
+Non. Un module hérité peut rester en JavaScript et recevoir un fichier de déclaration `.d.ts` écrit à la main à côté, pour que le reste du code bénéficie d'un typage complet sans réécriture risquée en une seule fois.
+
+### Le type `any` est-il parfois acceptable ?
+
+Rarement, et en général seulement comme marqueur temporaire pendant une migration. `unknown` est presque toujours le meilleur défaut — il force à restreindre le type avant d'utiliser la valeur, au lieu de désactiver silencieusement les vérifications.
