@@ -1,5 +1,33 @@
 # LIGNE ÉDITORIALE — FullStackChris
 
+## 0. Mise à jour positionnement (novembre 2026)
+
+**Positionnement élargi :** Full-Stack Developer, AI-Assisted Development Specialist & Technical Trainer. L'angle formation (~7000h dispensées) et l'expérimentation réelle sur les coding agents (projet `agentic-workstation`) deviennent des piliers à part entière, pas une sous-catégorie de la section 6 ci-dessous.
+
+**Données Search Console (août–nov. 2026, échantillon, à ne pas surinterpréter) :**
+- Volume faible mais en croissance (+25% impressions, +7% clics sur 28j) ; `/blog/claude-code-workflows/` et la version ES de ce même article sont les meilleures pages organiques.
+- Conséquence : prioriser le pilier AI & Coding Agents, continuer FR/EN/ES, renforcer le maillage interne entre articles et pages de prestations plutôt que multiplier les sujets.
+
+**Quatre piliers actifs (remplace/complète la section 6) :**
+
+| Pilier | Catégorie du blog | Statut |
+|---|---|---|
+| A. AI-Assisted & Agentic Development | `ai-agents` | Prioritaire |
+| B. Full-Stack Engineering (TS/React/Node) | `web-development` | Actif |
+| C. Real-World Projects & Case Studies | `projects-case-studies` | À nourrir (peu d'articles dédiés aujourd'hui) |
+| D. Technical Training & Project Coaching | `training-tutorials` | Actif |
+
+Ces catégories sont désormais un champ structuré (`category`) sur chaque article (schéma `src/content.config.ts`), avec filtrage client sur `/blog/`. Les anciens "Pillar 1–5" de la section 6 restent valables comme banque de sujets mais sont rattachés à l'une de ces 4 catégories plutôt qu'à une taxonomie séparée.
+
+**Articles ajoutés (nov. 2026, EN d'abord, traduction FR/ES à suivre) :**
+1. *From GitHub Issue to Pull Request: Orchestrating Autonomous AI Coding Agents* — `ai-agents` — angle cycle de vie opérationnel (admission → worktree → worker/runner → PR → recovery), distinct de l'article existant sur le setup d'environnement.
+2. *AI Coding Agent Security: A Practical Hardening Checklist* — `ai-agents` — guide outil-agnostique en 6 catégories d'isolation, distinct de l'article existant sur l'incident OpenCode (qui reste la référence narrative, citée en cas d'étude).
+3. *Migrating JavaScript to TypeScript: A Practical Guide with React* — `training-tutorials` — basé sur le dépôt public `cours-typescript-starter`.
+
+Règle de non-duplication : avant de proposer un nouvel article sur les agents IA, vérifier d'abord s'il enrichit un article existant plutôt que d'en créer un nouveau sur un sujet déjà couvert.
+
+---
+
 ## 1. Objectif du document
 
 Ce document sert de référence éditoriale pour le Second Brain, les articles de blog, la newsletter, les posts LinkedIn/X, les carrousels, les scripts vidéo et les freebies du site `fullstackchris.dev`.
