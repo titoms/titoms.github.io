@@ -23,6 +23,8 @@ const formatDate = new Intl.DateTimeFormat(locale, {
 });
 
 const publishedArticles = articles.filter((article) => !article.data.comingSoon);
+const categoryOrder = ['ai-agents', 'web-development', 'projects-case-studies', 'training-tutorials'] as const;
+const categoriesInUse = categoryOrder.filter((cat) => articles.some((a) => a.data.category === cat));
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Blog",
@@ -71,11 +73,21 @@ const jsonLd = {
       description={c.articles.description}
       data-reveal="fade"
     />
-    <div class="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3" data-stagger="90" data-stagger-base="80">
+    <div class="mt-8 flex flex-wrap gap-2" role="group" aria-label={c.categories.all}>
+      <button type="button" class="category-filter-btn is-active rounded-full border border-strong px-4 py-2 text-sm font-medium text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" data-category="all" aria-pressed="true">
+        {c.categories.all}
+      </button>
+      {categoriesInUse.map((cat) => (
+        <button type="button" class="category-filter-btn rounded-full border border-border px-4 py-2 text-sm font-medium text-secondary transition-colors hover:border-strong hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" data-category={cat} aria-pressed="false">
+          {c.categories[cat]}
+        </button>
+      ))}
+    </div>
+    <div class="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3" data-stagger="90" data-stagger-base="80" id="article-grid">
       {articles.map((article) => {
         const slug = article.id.replace(/^(en|fr|es)\//, '');
         return (
-          <a href={`${localePrefix}/blog/${slug}/`} class="article-card group flex h-full flex-col gap-4 rounded-xl border border-border bg-surface/60 p-6 no-underline transition-[border-color,background,transform] duration-200 hover:-translate-y-0.5 hover:border-strong hover:bg-surface/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" data-reveal={article.data.comingSoon ? 'zoom' : 'blur'}>
+          <a href={`${localePrefix}/blog/${slug}/`} data-article-category={article.data.category ?? ''} class="article-card group flex h-full flex-col gap-4 rounded-xl border border-border bg-surface/60 p-6 no-underline transition-[border-color,background,transform] duration-200 hover:-translate-y-0.5 hover:border-strong hover:bg-surface/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" data-reveal={article.data.comingSoon ? 'zoom' : 'blur'}>
             <div class="font-mono text-xs uppercase tracking-[0.16em] text-low mb-4">
               {article.data.comingSoon ? c.plannedArticle : formatDate.format(article.data.publishedAt)}
             </div>
@@ -98,4 +110,43 @@ const jsonLd = {
     </div>
   </section>
 
+
+  <script>
+    function initBlogFilters() {
+      const buttons = document.querySelectorAll<HTMLButtonElement>('.category-filter-btn');
+      const cards = document.querySelectorAll<HTMLElement>('#article-grid [data-article-category]');
+      if (!buttons.length) return;
+
+      function applyFilter(category: string) {
+        cards.forEach((card) => {
+          const match = category === 'all' || card.dataset.articleCategory === category;
+          card.style.display = match ? '' : 'none';
+        });
+        buttons.forEach((btn) => {
+          const active = btn.dataset.category === category;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const category = btn.dataset.category ?? 'all';
+          const url = new URL(window.location.href);
+          if (category === 'all') {
+            url.searchParams.delete('category');
+          } else {
+            url.searchParams.set('category', category);
+          }
+          window.history.replaceState({}, '', url);
+          applyFilter(category);
+        });
+      });
+
+      const initial = new URL(window.location.href).searchParams.get('category') ?? 'all';
+      applyFilter(initial);
+    }
+
+    initBlogFilters();
+  </script>
 </PageLayout>

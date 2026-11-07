@@ -10,7 +10,16 @@ export interface BlogIndexContent {
   previewArticle: string;
   readArticle: string;
   newsletterCta: { getNotified: string; h2: string; lead: string; joinNewsletter: string };
+  categories: {
+    all: string;
+    'ai-agents': string;
+    'web-development': string;
+    'projects-case-studies': string;
+    'training-tutorials': string;
+  };
 }
+
+export type BlogCategory = 'ai-agents' | 'web-development' | 'projects-case-studies' | 'training-tutorials';
 
 export const blogIndex: Record<'en' | 'fr' | 'es', BlogIndexContent> = {
   en: {
@@ -33,6 +42,13 @@ export const blogIndex: Record<'en' | 'fr' | 'es', BlogIndexContent> = {
       lead: 'Practical articles and professional training for developers and teams.',
       joinNewsletter: 'Explore training',
     },
+    categories: {
+      all: 'All articles',
+      'ai-agents': 'AI & Coding Agents',
+      'web-development': 'Web Development',
+      'projects-case-studies': 'Projects & Case Studies',
+      'training-tutorials': 'Training & Tutorials',
+    },
   },
   fr: {
     meta: {
@@ -54,6 +70,13 @@ export const blogIndex: Record<'en' | 'fr' | 'es', BlogIndexContent> = {
       lead: 'Des articles pratiques et des formations professionnelles pour développeurs et équipes.',
       joinNewsletter: 'Découvrir les formations',
     },
+    categories: {
+      all: 'Tous les articles',
+      'ai-agents': 'IA & Agents de code',
+      'web-development': 'Développement web',
+      'projects-case-studies': 'Projets & retours d\'expérience',
+      'training-tutorials': 'Formation & tutoriels',
+    },
   },
   es: {
     meta: {
@@ -74,6 +97,13 @@ export const blogIndex: Record<'en' | 'fr' | 'es', BlogIndexContent> = {
       h2: 'Nuevos artículos en tu bandeja de entrada.',
       lead: 'Artículos prácticos y formación profesional para desarrolladores y equipos.',
       joinNewsletter: 'Ver formación',
+    },
+    categories: {
+      all: 'Todos los artículos',
+      'ai-agents': 'IA & Agentes de código',
+      'web-development': 'Desarrollo web',
+      'projects-case-studies': 'Proyectos & casos reales',
+      'training-tutorials': 'Formación & tutoriales',
     },
   },
 };

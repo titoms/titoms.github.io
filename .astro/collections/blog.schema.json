@@ -60,6 +60,15 @@
         "es"
       ]
     },
+    "category": {
+      "type": "string",
+      "enum": [
+        "ai-agents",
+        "web-development",
+        "projects-case-studies",
+        "training-tutorials"
+      ]
+    },
     "$schema": {
       "type": "string"
     }

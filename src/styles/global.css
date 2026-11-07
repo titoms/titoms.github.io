@@ -1712,3 +1712,9 @@ html.no-js .reveal {
   margin-top: 0.25rem;
 }
 
+.category-filter-btn.is-active {
+  border-color: var(--accent-400);
+  background: var(--accent-soft);
+  color: #fff;
+}
+

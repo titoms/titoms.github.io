@@ -17,6 +17,7 @@ const blog = defineCollection({
     })).default([]),
     comingSoon: z.boolean().default(false),
     language: z.enum(['en', 'fr', 'es']).default('en'),
+    category: z.enum(['ai-agents', 'web-development', 'projects-case-studies', 'training-tutorials']).optional(),
   }),
 });
 
