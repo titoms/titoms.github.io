@@ -5,6 +5,7 @@ description: "Retour d'expérience sur mon environnement Omarchy et agentic-work
 publishedAt: 2026-10-24
 tags: ["Agentic development", "Codex", "Claude Code", "OpenCode", "Linux"]
 language: "fr"
+category: "ai-agents"
 faqs:
   - question: "Faut-il un Control Plane pour commencer avec les agents de code ?"
     answer: "Non. Un CLI, un dépôt propre, des worktrees et une CI peuvent suffire longtemps. Un Control Plane devient pertinent quand la coordination, la reprise et l'isolation deviennent des problèmes observés."
@@ -85,7 +86,7 @@ J'ajouterais un Control Plane quand les problèmes deviennent observables : trop
 
 Choisissez une tâche réversible, par exemple documenter un module ou ajouter un test. Donnez au CLI le contexte du dépôt, demandez un plan, limitez les permissions, exécutez la CI et relisez la PR. Notez où le workflow ralentit réellement.
 
-Ensuite seulement, améliorez le harness : règles de permission, préflight, journal, checkpoint ou worker séparé. Pour le cadre conceptuel, lisez [harness engineering et agents fiables](/fr/blog/harness-engineering-agents-ia-fiables/). Pour l'isolation, consultez [les erreurs OpenCode que j'ai rencontrées](/fr/blog/securiser-agents-code-opencode-isolation/).
+Ensuite seulement, améliorez le harness : règles de permission, préflight, journal, checkpoint ou worker séparé. Pour le cadre conceptuel, lisez [harness engineering et agents fiables](/fr/blog/harness-engineering-agents-ia-fiables/). Pour l'isolation, consultez [les erreurs OpenCode que j'ai rencontrées](/fr/blog/securiser-agents-code-opencode-isolation/). Pour le cycle opérationnel complet, d'une issue admise à une pull request revue, voir [orchestrer des agents de code IA autonomes](/fr/blog/autonomous-ai-coding-agents-github-workflow/).
 
 Si vous souhaitez former une équipe ou auditer son workflow, la [formation IA pour développeurs](/fr/formations/ia-developpeurs/) et l'[accompagnement technique](/fr/services/web-project-coaching/) sont les points d'entrée adaptés.
 

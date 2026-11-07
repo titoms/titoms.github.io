@@ -16,6 +16,7 @@ faqs:
     answer: "Una slash command es un prompt reutilizable que ejecutas deliberadamente. Un hook se ejecuta automáticamente y puede aplicar reglas alrededor del uso de herramientas."
 comingSoon: false
 language: "es"
+category: "ai-agents"
 ---
 
 Claude Code no es solo un autocompletado más inteligente. Es una herramienta CLI agentiva capaz de leer tu repositorio, ejecutar comandos, editar archivos en toda la base de código y mantener un plan durante varios pasos.
@@ -131,6 +132,16 @@ Ejemplos:
 Las commands compartidas ayudan a que el equipo use el mismo flujo sin depender de la memoria de cada persona.
 
 Los hooks son más estrictos. Úsalos para reglas que deben aplicarse, como bloquear commits directos a `main` o impedir cambios en archivos generados. Lee siempre un hook antes de activarlo, porque se ejecuta con tus credenciales locales.
+
+## Sesión interactiva frente a ejecución sin supervisión
+
+Todo lo anterior asume que estás en el bucle en cada paso. Es el valor por defecto correcto para la mayor parte del trabajo en React y Node.js, pero conviene ser explícito sobre dónde está la línea antes de automatizar nada.
+
+Una sesión interactiva puede quedar poco acotada, porque revisas cada diff en el momento en que ocurre. Una ejecución sin supervisión —lanzada desde un script, una tarea programada o una issue de GitHub en vez de escrita por ti— necesita la misma disciplina que cualquier otra automatización: una tarea acotada, una forma de validar el resultado independientemente de lo que reporte el agente, y una condición de parada clara ante un fallo. El error es llevar los hábitos conversacionales y poco estrictos de una sesión interactiva a un contexto donde nadie está mirando en tiempo real. Si estás explorando ese cambio, [orquestar agentes de código IA autónomos de una issue de GitHub a un pull request](/es/blog/autonomous-ai-coding-agents-github-workflow/) cubre el ciclo de vida; [una checklist práctica de hardening](/es/blog/ai-coding-agent-security-checklist/) cubre qué cerrar antes de dejar correr una ejecución sin supervisión.
+
+### Una nota sobre el contexto
+
+Una sesión larga acumula contexto que termina jugando en tu contra: el contenido de un archivo que quedó obsoleto tras una edición, una suposición inicial errónea que nunca se revisó, o simplemente demasiado historial irrelevante que ahoga las instrucciones importantes. Si una sesión lleva un rato corriendo y empieza a repetir errores que antes evitaba, normalmente es más barato empezar una sesión nueva con un `CLAUDE.md` actualizado y conciso, y un objetivo reformulado con claridad, que seguir corrigiendo el mismo contexto que se está desviando.
 
 ## Conecta contexto real con MCP
 

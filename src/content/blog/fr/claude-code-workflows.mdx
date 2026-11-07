@@ -16,6 +16,7 @@ faqs:
     answer: "Une slash command est un prompt réutilisable lancé volontairement. Un hook s'exécute automatiquement et peut faire respecter des règles autour des outils."
 comingSoon: false
 language: "fr"
+category: "ai-agents"
 ---
 
 Claude Code n'est pas seulement un meilleur autocomplete. C'est un outil CLI agentique capable de lire un dépôt, lancer des commandes, modifier plusieurs fichiers et garder un plan sur plusieurs étapes.
@@ -131,6 +132,16 @@ Exemples:
 Des commandes partagées aident une équipe à utiliser le même workflow au lieu de compter sur la mémoire de chacun.
 
 Les hooks sont plus stricts. Utilisez-les pour les règles qui doivent être appliquées, par exemple bloquer les commits directs sur `main` ou empêcher les modifications de fichiers générés. Lisez toujours un hook avant de l'activer, car il s'exécute avec vos droits locaux.
+
+## Session interactive ou exécution sans supervision
+
+Tout ce qui précède suppose que vous êtes dans la boucle à chaque étape. C'est le bon défaut pour la majorité du travail en React et Node.js, mais autant être explicite sur la frontière avant d'automatiser quoi que ce soit.
+
+Une session interactive peut rester faiblement bornée, parce que vous relisez chaque diff au moment où il se produit. Une exécution sans supervision — déclenchée par un script, une tâche planifiée ou une issue GitHub plutôt que tapée par vous — a besoin de la même discipline que toute autre automatisation : une tâche bornée, un moyen de valider le résultat indépendamment de ce que l'agent rapporte, et une condition d'arrêt claire en cas d'échec. L'erreur est de garder les habitudes conversationnelles et peu strictes d'une session interactive dans un contexte où personne ne surveille en temps réel. Si vous explorez ce virage, [orchestrer des agents de code IA autonomes d'une issue GitHub à une pull request](/fr/blog/autonomous-ai-coding-agents-github-workflow/) détaille le cycle de vie ; [une checklist pratique de durcissement](/fr/blog/ai-coding-agent-security-checklist/) détaille ce qu'il faut verrouiller avant de laisser tourner une exécution sans supervision.
+
+### Une note sur le contexte
+
+Une session longue accumule un contexte qui finit par jouer contre vous : le contenu d'un fichier devenu obsolète après une édition, une hypothèse initiale erronée jamais revisitée, ou simplement trop d'historique non pertinent qui noie les instructions importantes. Si une session tourne depuis un moment et recommence à répéter des erreurs qu'elle évitait auparavant, il est généralement plus rentable de démarrer une session neuve avec un `CLAUDE.md` à jour et resserré, et un objectif reformulé clairement, que de continuer à corriger le même contexte qui dérive.
 
 ## Connectez le vrai contexte avec MCP
 

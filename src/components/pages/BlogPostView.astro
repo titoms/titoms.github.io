@@ -1,5 +1,5 @@
 ---
-import { render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import PageLayout from '../layout/PageLayout.astro';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -20,6 +20,10 @@ const locale = (Astro.currentLocale ?? defaultLocale) as 'en' | 'fr' | 'es';
 const c = blogPost[locale];
 const localePrefix = locale === 'en' ? '' : `/${locale}`;
 const slug = article.id.replace(/^(en|fr|es)\//, '');
+const allArticles = await getCollection('blog');
+const availableLocales = (['en', 'fr', 'es'] as const).filter((loc) =>
+  allArticles.some((a) => a.id === `${loc}/${slug}`)
+);
 
 const sectionClass = "mx-auto w-full max-w-site px-6 py-20 sm:px-8 lg:px-10";
 const articleUrl = `https://fullstackchris.dev${localePrefix}/blog/${slug}/`;
@@ -86,6 +90,7 @@ if (article.data.faqs.length > 0) {
   canonical={articleUrl}
   ogType="article"
   jsonLd={jsonLd}
+  availableLocales={availableLocales}
 >
   <!-- Hero -->
   <section class="site-hero hero-glow-field glow-bg grid-bg relative overflow-hidden border-b border-border mb-12 sm:mb-16">

@@ -5,6 +5,7 @@ description: "Un guide pratique pour distinguer modèle, agent et harness, puis 
 publishedAt: 2026-10-24
 tags: ["Harness engineering", "Agents IA", "Codex", "Architecture"]
 language: "fr"
+category: "ai-agents"
 faqs:
   - question: "Un meilleur modèle suffit-il à rendre un agent fiable ?"
     answer: "Non. Le modèle produit des décisions et des actions possibles ; le harness fournit le contexte, les outils, les permissions, l'état et les vérifications qui rendent ces actions contrôlables."
@@ -100,7 +101,7 @@ Je ne présente donc pas cette architecture comme une sécurité garantie ni com
 
 Pour une petite équipe, il n'est pas nécessaire de commencer par un Control Plane. Un dépôt avec un fichier de contexte court, des commandes de test documentées, des permissions minimales, un worktree par tâche et une revue humaine constitue déjà un harness utile. Ajoutez ensuite une file, des checkpoints ou du replay quand vous avez observé le problème qu'ils résolvent.
 
-Pour approfondir, lisez aussi [sécuriser les agents de code avec OpenCode](/fr/blog/securiser-agents-code-opencode-isolation/) et [mon setup multi-agent sous Linux](/fr/blog/setup-developpement-ia-omarchy-codex-claude-opencode/).
+Pour approfondir, lisez aussi [sécuriser les agents de code avec OpenCode](/fr/blog/securiser-agents-code-opencode-isolation/) et [mon setup multi-agent sous Linux](/fr/blog/setup-developpement-ia-omarchy-codex-claude-opencode/). Pour le cycle concret d'une issue admise à une pull request revue, voir [orchestrer des agents de code IA autonomes](/fr/blog/autonomous-ai-coding-agents-github-workflow/).
 
 Si vous voulez mettre en place ce type de workflow sans sur-architecturer votre équipe, découvrez la [formation IA pour développeurs](/fr/formations/ia-developpeurs/) ou demandez un [accompagnement technique](/fr/services/web-project-coaching/).
 

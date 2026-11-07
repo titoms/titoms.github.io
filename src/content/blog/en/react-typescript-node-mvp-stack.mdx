@@ -4,6 +4,7 @@ metaTitle: "React, TypeScript and Node.js Stack for Web App MVPs"
 description: "A practical MVP stack recommendation: when to use Astro static pages, when to move to a full app and how to avoid overengineering."
 publishedAt: 2026-06-11
 tags: ["React", "TypeScript", "Node.js", "MVP stack"]
+category: "web-development"
 imagePrompt: "Clean technical stack diagram showing Astro, React, TypeScript, Node.js, database, hosting and AI-assisted workflow layers."
 faqs:
   - question: "Is Astro better than React for MVPs?"
@@ -70,6 +71,8 @@ TypeScript helps you keep speed without relying only on memory.
 
 It also works well with AI-assisted development. When the codebase has clear types, AI tools have better context and make fewer vague assumptions.
 
+If you are starting from an existing JavaScript codebase rather than a blank project, see [a practical, code-first guide to migrating JavaScript to TypeScript with React](/blog/migrating-javascript-to-typescript-react-guide/) for the progressive approach I use in training.
+
 ## Why Node.js is a sane backend default
 
 Node.js is a practical default when the project needs backend logic and the team is already working in JavaScript or TypeScript.
@@ -83,6 +86,8 @@ Node.js is a good fit for APIs, integrations, authentication, payments and backg
 The mistake is choosing full app architecture before validating the need for it.
 
 Do not build auth, payments, admin panels and portals just because AI can scaffold them. Start with the smallest stack that can ship the real objective.
+
+This also applies to AI-generated prototypes: a high-fidelity clickable mockup can make a product look closer to shipped than it is. See [what actually changes between an AI-generated prototype and a production-ready app](/blog/ai-generated-prototype-to-production-ready-app/) for where that gap really is.
 
 My rule is simple:
 

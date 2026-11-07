@@ -5,6 +5,7 @@ description: "A practical guide to separating models, agents and harnesses, then
 publishedAt: 2026-10-24
 tags: ["Harness engineering", "AI agents", "Codex", "Architecture"]
 language: "en"
+category: "ai-agents"
 faqs:
   - question: "Can a better model make an agent reliable by itself?"
     answer: "No. The model proposes decisions and actions; the harness supplies context, tools, permissions, state and checks that make those actions controllable."
@@ -100,7 +101,7 @@ I therefore do not present this architecture as a guaranteed security boundary o
 
 Most teams do not need a Control Plane on day one. A repository with a short context file, documented test commands, minimal permissions, one worktree per task and human review is already a useful harness. Add queues, checkpoints or replay when you have observed the failure they solve.
 
-For the isolation angle, read [the OpenCode security lessons](/blog/securiser-agents-code-opencode-isolation/). For the complete workstation, see [my multi-agent Linux setup](/blog/setup-developpement-ia-omarchy-codex-claude-opencode/).
+For the isolation angle, read [the OpenCode security lessons](/blog/securiser-agents-code-opencode-isolation/). For the complete workstation, see [my multi-agent Linux setup](/blog/setup-developpement-ia-omarchy-codex-claude-opencode/). For the concrete issue-to-pull-request loop this architecture supports, see [orchestrating autonomous AI coding agents](/blog/autonomous-ai-coding-agents-github-workflow/).
 
 If you want help introducing this workflow without over-engineering it, see the [AI developer training page](/fr/formations/ia-developpeurs/) or request [technical coaching](/services/web-project-coaching/).
 

@@ -4,6 +4,7 @@ metaTitle: "Claude Code Workflows for Web Developers (React and Node.js)"
 description: "Practical Claude Code workflows for React and Node.js projects: how to set up repo context, plan before coding, debug faster and keep code quality high."
 publishedAt: 2026-07-22
 tags: ["Claude Code", "AI-assisted development", "React", "Node.js"]
+category: "ai-agents"
 imagePrompt: "Flat, modern diagram showing a terminal window at the center labeled Claude Code, with arrows connecting to labeled boxes: CLAUDE.md, Plan Mode, Subagents, Hooks, Slash Commands, Tests. Dark background, blue and teal accent lines, developer-tool aesthetic."
 faqs:
   - question: "Do I need CLAUDE.md for a small side project?"
@@ -130,6 +131,16 @@ Examples:
 Committed commands help a team use the same workflow instead of relying on everyone to remember the same prompt.
 
 Hooks are stricter. Use them for rules that must be enforced, such as blocking direct commits to `main` or preventing edits to generated files. Read any hook before enabling it because hooks run with your local credentials.
+
+## Interactive sessions versus unattended runs
+
+Everything above assumes you're in the loop for every step. That's the right default for most React and Node.js work, but it's worth being explicit about where the line sits before you automate anything.
+
+An interactive session is fine to leave loosely scoped, because you're reviewing each diff as it happens. An unattended run — triggered from a script, a scheduled job or a GitHub issue rather than typed by you — needs the same discipline you'd give any other automation: a bounded task, a way to validate the result independently of what the agent reports, and a clear stop condition on failure. The mistake is carrying the loose, conversational habits of an interactive session into a context where nobody is watching in real time. If you're exploring that shift, [orchestrating autonomous AI coding agents from a GitHub issue to a pull request](/blog/autonomous-ai-coding-agents-github-workflow/) covers the lifecycle; [a practical hardening checklist](/blog/ai-coding-agent-security-checklist/) covers what to lock down before you let a run go unattended.
+
+### A note on context
+
+A long session accumulates context that eventually works against you: stale file contents from before an edit, an earlier wrong assumption the agent never revisited, or simply too much irrelevant history crowding out the instructions that matter. If a session has been running for a while and starts repeating mistakes it previously avoided, it's usually cheaper to start a fresh session with a tight, current `CLAUDE.md` and a clear restated goal than to keep correcting the same drifting context.
 
 ## Connect real context with MCP
 
