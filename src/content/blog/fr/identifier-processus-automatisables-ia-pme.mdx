@@ -1,0 +1,41 @@
+---
+title: "Quels processus automatiser avec l’IA dans une PME ? Une méthode de tri"
+metaTitle: "Processus automatisables avec l’IA en PME : méthode de tri"
+description: "Une grille concrète pour repérer les tâches à automatiser, distinguer règles et IA, puis vérifier données, exceptions et risques avant d’investir."
+publishedAt: 2026-12-22
+tags: ["IA", "PME", "Automatisation", "Processus métier"]
+language: fr
+category: "ai-agents"
+---
+
+Une équipe copie chaque semaine des demandes reçues par email dans un tableau. Elle corrige les noms de produits, cherche des pièces jointes, relance les dossiers incomplets et transmet les cas particuliers à un responsable. La tentation est d’appeler tout cela « automatisable par IA ». En réalité, chaque étape demande une réponse différente.
+
+## Partir du travail observé, pas de l’outil
+
+Choisissez un flux précis et suivez quelques dossiers de bout en bout avec les personnes qui les traitent. Notez l’entrée, les outils, les décisions, les sorties et les exceptions. Mesurez sur un échantillon le volume, le temps de traitement et les reprises. Sans cette base, un gain annoncé n’est qu’une hypothèse.
+
+Posez ensuite cinq questions :
+
+1. La tâche se répète-t-elle avec une entrée et une sortie identifiables ?
+2. Les règles sont-elles explicites et stables ?
+3. Les données nécessaires sont-elles disponibles et utilisables avec les droits adéquats ?
+4. Une erreur peut-elle être détectée et corrigée avant de produire un effet ?
+5. Quel temps de contrôle humain restera nécessaire ?
+
+Un grand volume ne suffit pas. Si chaque dossier est une négociation singulière et que l’erreur engage un client, un prototype autonome peut coûter plus cher à surveiller que le traitement actuel.
+
+## Choisir la bonne forme d’automatisation
+
+**Règles et intégrations.** Si un formulaire contient des champs fiables et qu’une règle décide du destinataire, un simple transfert entre outils suffit souvent. Ajouter un modèle génératif introduirait de l’incertitude sans avantage clair.
+
+**IA assistée.** Des emails libres, des documents variables ou une transcription peuvent être classés ou résumés pour préparer une décision. La sortie doit rester vérifiable. Dans [Keevo, projet de traitement de contenus en cours](/fr/projects/keevo/), le pipeline web traite la transcription et l’analyse structurée ; l’inférence passe encore par une API et le packaging desktop reste à finaliser. C’est un exemple de découpage en étapes contrôlables, pas une preuve de performance pour une PME cliente.
+
+**Décision humaine.** Un refus de dossier, un engagement contractuel ou une situation sensible mérite un responsable identifié. L’IA peut organiser les pièces, mais le dernier mot et la possibilité de corriger doivent être prévus dès le départ.
+
+## Donner une priorité aux cas candidats
+
+Pour chaque tâche, estimez : fréquence, effort actuel, qualité des données, nombre d’exceptions, impact d’une erreur et effort d’intégration. Classez d’abord les tâches répétées, coûteuses et faciles à contrôler. Gardez une colonne « à simplifier » : supprimer une saisie redondante peut être plus utile que l’automatiser.
+
+Testez le premier cas sur des exemples représentatifs, y compris les dossiers incomplets et les refus. Définissez avant le test ce qui compte comme résultat correct, le temps de vérification et le seuil qui déclenche un arrêt. Le [cadre de gestion des risques IA du NIST](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) propose justement de cartographier le contexte, mesurer les risques et les traiter dans la durée.
+
+Une [offre de diagnostic IA](/fr/diagnostic-ia/) peut aider à formaliser ce tri et sa feuille de route. Si l’enjeu est d’abord l’autonomie de l’équipe, regardez aussi la [formation IA pour développeurs](/fr/formations/ia-developpeurs/). Le passage au prototype est détaillé dans [l’article suivant](/fr/blog/workflow-metier-ia-prototype/).

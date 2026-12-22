@@ -11,6 +11,7 @@ import { handleShopRequest } from "./server/shop.ts";
 import { handleBookingRequest } from "./server/booking.ts";
 import { handleStripeWebhook } from "./server/stripeWebhook.ts";
 import { SITE_FEATURES } from "./config/features.ts";
+import { handleContactRequest } from "./server/contact.ts";
 
 export type { Env };
 
@@ -412,6 +413,10 @@ export default {
 
     if (url.pathname === "/api/newsletter/subscribe") {
       return handleNewsletterSubscribe(request, env);
+    }
+
+    if (url.pathname === "/api/contact/diagnostic") {
+      return handleContactRequest(request, env);
     }
 
     const commerceRuntimeAvailable = Boolean(env.DB || env.HOLDS || env.DOWNLOADS);
