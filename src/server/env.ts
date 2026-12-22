@@ -26,6 +26,8 @@ export interface Env {
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
   ADMIN_EMAIL?: string;
+  TURNSTILE_SECRET_KEY?: string;
+  CONTACT_RATE_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
   GOOGLE_SERVICE_ACCOUNT_EMAIL?: string;
   GOOGLE_PRIVATE_KEY_B64?: string;
   GOOGLE_CALENDAR_ID?: string;

@@ -14,6 +14,7 @@ TOKEN_SECRET=replace_with_long_random_string
 RESEND_API_KEY=re_replace_me
 EMAIL_FROM="Full Stack Chris <hello@fullstackchris.dev>"
 ADMIN_EMAIL=christophe.crognier@gmail.com
+TURNSTILE_SECRET_KEY=replace_me
 # Google Calendar service account (pkcs8 private key, base64-encoded, single line)
 GOOGLE_SERVICE_ACCOUNT_EMAIL=replace_me@project.iam.gserviceaccount.com
 GOOGLE_PRIVATE_KEY_B64=replace_me

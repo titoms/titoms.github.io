@@ -11,6 +11,11 @@ const c = servicesIndex[locale];
 const localePrefix = locale === 'en' ? '' : `/${locale}`;
 const bookCallUrl = getLocalizedPath(BOOK_CALL_URL, locale);
 const servicePages = getServicePages(locale).filter((service) => service.slug !== 'ai-web-development-newsletter');
+const diagnostic = {
+  en: { title: 'AI process diagnostic', description: 'Map one business workflow, compare rules, AI assistance and human review, then prioritize next steps.', price: 'Express: €690 excl. VAT · indicative', cta: 'Explore the offer' },
+  fr: { title: 'Diagnostic IA des processus', description: 'Cartographier un processus métier, comparer règles, IA et contrôle humain, puis prioriser les suites.', price: 'Express : 690 € HT · hypothèse', cta: 'Découvrir l’offre' },
+  es: { title: 'Diagnóstico IA de procesos', description: 'Mapear un proceso, comparar reglas, asistencia IA y revisión humana, y priorizar los siguientes pasos.', price: 'Exprés: 690 € sin IVA · orientativo', cta: 'Ver la oferta' },
+}[locale];
 
 const sectionMax = "mx-auto w-full max-w-site px-6 sm:px-8 lg:px-10";
 
@@ -53,12 +58,12 @@ const ladderNodes = c.ladder.nodes
     name: "Services — fullstackchris.dev",
     url: "https://fullstackchris.dev/services/",
     description: c.jsonLd.description,
-    itemListElement: servicePages.map((s, i) => ({
+    itemListElement: [...servicePages.map((s, i) => ({
       "@type": "ListItem",
       position: i + 1,
       url: `https://fullstackchris.dev/services/${s.slug}/`,
       name: s.title,
-    })),
+    })), { "@type": "ListItem", position: servicePages.length + 1, url: `https://fullstackchris.dev${localePrefix}/diagnostic-ia/`, name: diagnostic.title }],
   }}
 >
 
@@ -206,6 +211,11 @@ const ladderNodes = c.ladder.nodes
             </a>
           );
         })}
+        <a class="svc-row filterable" href={`${localePrefix}/diagnostic-ia/`} data-reveal="left">
+          <div class="svc-ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M10 7h4v10"/></svg></div>
+          <div class="svc-meta"><span class="step">IA · PROCESS</span><h3>{diagnostic.title}</h3><p>{diagnostic.description}</p></div>
+          <div class="svc-end"><span class="price-tag">{diagnostic.price}</span><span class="go">{diagnostic.cta} <span class="ar">→</span></span></div>
+        </a>
       </div>
     </div>
   </section>

@@ -73,7 +73,7 @@ export const servicesContentEn: Record<string, ServiceContent> = {
   'web-project-coaching': {
     title: "Web Project Coaching",
     meta: {
-      title: "Web Project Coaching for Founders and Developers",
+      title: "Web Project Coaching: React, Node.js and Technical Decisions",
       description:
         "One-on-one web development coaching and technical consulting for founders, freelancers and developers building React, Node.js, TypeScript or AI-assisted web projects.",
     },
@@ -326,9 +326,9 @@ export const servicesContentEn: Record<string, ServiceContent> = {
   'mvp-development': {
     title: "Custom MVP Development",
     meta: {
-      title: "MVP Development for Web Apps and SaaS Products",
+      title: "Custom MVP Development: Scope, Build and Launch a Web App",
       description:
-        "Very scoped prototype and MVP development for founders and small teams, with broader web MVPs quoted separately from an indicative budget around €7,500.",
+        "Plan and build a scoped web MVP with React, Node.js and TypeScript. Clarify the first release, technical risks and handover; broader projects are quoted separately.",
     },
     badge: "MVP",
     hero: {

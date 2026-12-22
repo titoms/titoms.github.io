@@ -30,6 +30,27 @@ export async function handleContactRequest(request: Request, env: Env): Promise<
     return respond(400, 'Complétez les champs requis et décrivez votre besoin en 20 caractères minimum.');
   }
   if (!env.ADMIN_EMAIL || !env.RESEND_API_KEY) return respond(503, 'Le formulaire est temporairement indisponible.');
+  if (!env.TURNSTILE_SECRET_KEY || !env.CONTACT_RATE_LIMITER) return respond(503, 'Le formulaire est temporairement indisponible.');
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  try {
+    const { success } = await env.CONTACT_RATE_LIMITER.limit({ key: `diagnostic:${ip}` });
+    if (!success) return new Response(JSON.stringify({ message: 'Trop de demandes. Réessayez dans une minute.' }), { status: 429, headers: { ...headers, 'Retry-After': '60' } });
+  } catch { return respond(503, 'Le formulaire est temporairement indisponible.'); }
+
+  const token = clean(data.turnstileToken, 2048);
+  if (!token) return respond(400, 'Vérification de sécurité requise.');
+  let verified: { success?: boolean; hostname?: string };
+  try {
+    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return respond(502, 'Vérification temporairement indisponible.');
+    verified = await response.json();
+  } catch { return respond(502, 'Vérification temporairement indisponible.'); }
+  const host = new URL(request.url).hostname;
+  if (!verified.success || verified.hostname !== host) return respond(403, 'Vérification invalide ou expirée.');
 
   const content = [`Nom : ${name}`, `Email : ${email}`, `Entreprise : ${company}`, `Besoin : ${need}`, '', message].join('\n');
   const result = await sendEmail(env, { to: env.ADMIN_EMAIL, subject: 'Demande de diagnostic IA', text: content, html: `<pre style="white-space:pre-wrap;font-family:Arial,sans-serif">${content.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)}</pre>` });

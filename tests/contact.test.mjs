@@ -4,9 +4,9 @@ import worker from '../src/worker.ts';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = originalFetch; });
-const env = { ASSETS: { fetch: async () => new Response('asset') }, RESEND_API_KEY: 'test-key', ADMIN_EMAIL: 'owner@example.test' };
+const env = { ASSETS: { fetch: async () => new Response('asset') }, RESEND_API_KEY: 'test-key', ADMIN_EMAIL: 'owner@example.test', TURNSTILE_SECRET_KEY: 'test-secret', CONTACT_RATE_LIMITER: { limit: async () => ({ success: true }) } };
 const url = 'https://fullstackchris.dev/api/contact/diagnostic';
-const payload = { name: 'Alice', email: 'alice@example.test', company: 'PME', need: 'Diagnostic', message: 'Nous traitons chaque semaine des demandes manuelles.' };
+const payload = { name: 'Alice', email: 'alice@example.test', company: 'PME', need: 'Express', message: 'Nous traitons chaque semaine des demandes manuelles.', turnstileToken: 'test-token' };
 const post = (body, headers = {}) => new Request(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://fullstackchris.dev', ...headers }, body: JSON.stringify(body) });
 
 test('diagnostic contact rejects invalid requests without sending email', async () => {
@@ -20,7 +20,7 @@ test('diagnostic contact rejects invalid requests without sending email', async 
 
 test('diagnostic contact sends escaped email once and reports success', async () => {
   let sent;
-  globalThis.fetch = async (_url, init) => { sent = JSON.parse(init.body); return new Response('{}', { status: 200 }); };
+  globalThis.fetch = async (target, init) => { if (String(target).includes('siteverify')) return Response.json({ success: true, hostname: 'fullstackchris.dev' }); sent = JSON.parse(init.body); return new Response('{}', { status: 200 }); };
   const response = await worker.fetch(post({ ...payload, message: '<script>Bonjour</script> et notre besoin métier détaillé.' }), env);
   assert.equal(response.status, 200);
   assert.equal(sent.to[0], env.ADMIN_EMAIL);
@@ -31,4 +31,20 @@ test('diagnostic contact sends escaped email once and reports success', async ()
 test('diagnostic contact fails closed when email is not configured', async () => {
   const response = await worker.fetch(post(payload), { ASSETS: env.ASSETS });
   assert.equal(response.status, 503);
+});
+
+test('diagnostic contact rejects missing, invalid and expired challenge tokens', async () => {
+  let emails = 0;
+  globalThis.fetch = async (target) => { if (!String(target).includes('siteverify')) emails++; return Response.json({ success: false, 'error-codes': ['timeout-or-duplicate'] }); };
+  assert.equal((await worker.fetch(post({ ...payload, turnstileToken: '' }), env)).status, 400);
+  assert.equal((await worker.fetch(post(payload), env)).status, 403);
+  assert.equal(emails, 0);
+});
+
+test('diagnostic contact handles challenge network errors and rate limit', async () => {
+  globalThis.fetch = async () => { throw new Error('network'); };
+  assert.equal((await worker.fetch(post(payload), env)).status, 502);
+  const limited = await worker.fetch(post(payload), { ...env, CONTACT_RATE_LIMITER: { limit: async () => ({ success: false }) } });
+  assert.equal(limited.status, 429);
+  assert.equal(limited.headers.get('Retry-After'), '60');
 });

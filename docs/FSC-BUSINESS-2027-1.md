@@ -85,3 +85,29 @@ Les trois articles de cette mission correspondent aux semaines 3, 5 et 7. Le res
 ## Vérifications techniques
 
 Sur la branche : 23 tests ciblés réussis, puis 71 tests sur 71 réussis. `pnpm run build` réussi : 148 pages générées. Les quatre nouvelles URLs FR figurent dans `sitemap-0.xml` ; chacune possède canonical, `hreflang` FR et x-default, et JSON-LD. Les liens internes pointent vers des routes générées. La page utilise une grille adaptative et des champs étiquetés, mais aucune revue visuelle mobile ni test lecteur d’écran n’a été réalisé. `astro check` demande d’installer `@astrojs/check` et `typescript` ; aucune dépendance n’a été ajoutée pour cette vérification facultative. L’email et les conversions n’ont pas été testés sur la production. Ne pas confondre build réussi et validation des conversions en production.
+
+## Complément FSC-BUSINESS-2027-2
+
+Baseline Search Console fournie par le propriétaire, période du 21/09 au 20/12/2026 : **6 321 impressions, 55 clics, CTR 0,87 %, position moyenne 22,1**. Ce sont des agrégats ; aucune hausse de trafic ne peut être attribuée aux modifications avant une comparaison ultérieure.
+
+| Priorité | Donnée fournie | Action |
+| --- | --- | --- |
+| Coaching technique FR | 127 impressions, 7 clics | Titre plus précis sur l’aide React/Node ; URL conservée. |
+| IA locale/Tauri EN | 603 impressions, position 10,74 | Titre aligné sur l’état réel de Keevo : local-first, inférence embarquée encore en projet. |
+| Claude Code Workflows ES | 301 impressions, 0 clic | Titre et description plus explicites, sans changement d’URL. |
+| Claude Code Workflows EN/FR | Pages prioritaires, métriques non fournies | Titres plus concrets ; expérience Agentic Workstation intégrée en FR après entretien. |
+| Développement MVP EN | 969 impressions | Titre et description plus précis sur le cadrage et la livraison. |
+| Formation Claude Code/Codex | Offre de formation développeurs existante | Conserver une promesse proportionnée au programme publié ; revoir l’évolution après données par requête. |
+
+Les quatre couvertures SVG sont des visuels éditoriaux légers par catégorie ; elles évitent les décalages de page grâce aux dimensions 640 × 360 et au ratio fixe. Les articles FR utilisent désormais les faits transmis par le propriétaire : Schedularrr, prototype de roulements anonymisé, Agentic Workstation et Keevo. La maturité exacte des projets hors Keevo reste à corroborer avant publication. Les articles EN/ES de ce trio restent en attente de validation FR.
+
+### Configuration manuelle de la prise de contact
+
+1. Créer un widget Turnstile pour `fullstackchris.dev` et des widgets distincts pour les environnements de test ; renseigner `PUBLIC_TURNSTILE_SITE_KEY` au build et `TURNSTILE_SECRET_KEY` comme secret Worker. Ne jamais exposer la clé secrète.
+2. Vérifier `RESEND_API_KEY`, `EMAIL_FROM` et `ADMIN_EMAIL` dans l’environnement cible ; effectuer un envoi isolé avant toute publication.
+3. Le binding `CONTACT_RATE_LIMITER` dans `wrangler.jsonc` prévoit cinq requêtes par IP et par minute. La limite est approximative et locale au point de présence Cloudflare. Confirmer dans le compte Cloudflare que cette API est disponible avec le forfait actif, puis tester le statut 429. Une règle WAF sur `/api/contact/diagnostic` peut compléter la protection si le domaine est proxifié et qu’un emplacement est libre dans le forfait.
+4. Le formulaire reste désactivé si la clé publique n’est pas présente au build. Le serveur refuse l’envoi si le secret, le binding ou l’email manquent. La CSP n’autorise Turnstile que sur `challenges.cloudflare.com`.
+
+Références : [validation Turnstile](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [binding Rate Limiting Workers](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/), [limites WAF par forfait](https://developers.cloudflare.com/waf/rate-limiting-rules/).
+
+**Décisions commerciales ouvertes** : valider le diagnostic express à **690 € HT**, son périmètre (un processus, 60 min de cadrage, exemples anonymisés, 45 min de restitution), son territoire et les éventuels frais ; confirmer les prix et engagements de l’audit approfondi, de l’implémentation et de la formation. L’express ne comprend ni accès aux systèmes ni prototype.

@@ -71,7 +71,7 @@ export const servicesContentFr: Record<string, ServiceContent> = {
   'web-project-coaching': {
     title: "Coaching Projet Web",
     meta: {
-      title: "Coaching Projet Web pour Fondateurs et Développeurs",
+      title: "Coaching technique web : débloquer un projet React ou Node.js",
       description:
         "Coaching de développement web individuel et conseil technique pour fondateurs, freelances et développeurs qui construisent des projets React, Node.js, TypeScript ou assistés par IA.",
     },

@@ -171,7 +171,7 @@ h4 {
 }
 
 .site-hero > .site-hero-inner {
-  padding-top: clamp(7rem, 12vh, 10rem);
+  padding-top: clamp(4rem, 7vh, 6rem);
   padding-bottom: clamp(5rem, 9vh, 8rem);
 }
 

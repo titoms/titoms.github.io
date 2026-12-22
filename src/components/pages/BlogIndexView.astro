@@ -25,6 +25,12 @@ const formatDate = new Intl.DateTimeFormat(locale, {
 const publishedArticles = articles.filter((article) => !article.data.comingSoon);
 const categoryOrder = ['ai-agents', 'web-development', 'projects-case-studies', 'training-tutorials'] as const;
 const categoriesInUse = categoryOrder.filter((cat) => articles.some((a) => a.data.category === cat));
+const covers = {
+  'ai-agents': '/blog-covers/ai-agents.svg',
+  'web-development': '/blog-covers/web-development.svg',
+  'projects-case-studies': '/blog-covers/projects-case-studies.svg',
+  'training-tutorials': '/blog-covers/training-tutorials.svg',
+};
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Blog",
@@ -78,7 +84,7 @@ const jsonLd = {
         {c.categories.all}
       </button>
       {categoriesInUse.map((cat) => (
-        <button type="button" class="category-filter-btn rounded-full border border-border px-4 py-2 text-sm font-medium text-secondary transition-colors hover:border-strong hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" data-category={cat} aria-pressed="false">
+      <button type="button" class="category-filter-btn rounded-full border border-border px-4 py-2 text-sm font-medium text-secondary transition-colors hover:border-strong hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" data-category={cat} aria-pressed="false">
           {c.categories[cat]}
         </button>
       ))}
@@ -87,22 +93,25 @@ const jsonLd = {
       {articles.map((article) => {
         const slug = article.id.replace(/^(en|fr|es)\//, '');
         return (
-          <a href={`${localePrefix}/blog/${slug}/`} data-article-category={article.data.category ?? ''} class="article-card group flex h-full flex-col gap-4 rounded-xl border border-border bg-surface/60 p-6 no-underline transition-[border-color,background,transform] duration-200 hover:-translate-y-0.5 hover:border-strong hover:bg-surface/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" data-reveal={article.data.comingSoon ? 'zoom' : 'blur'}>
-            <div class="font-mono text-xs uppercase tracking-[0.16em] text-low mb-4">
+          <a href={`${localePrefix}/blog/${slug}/`} data-article-category={article.data.category ?? ''} class="article-card group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface/60 no-underline transition-[border-color,background,transform] duration-200 hover:-translate-y-0.5 hover:border-strong hover:bg-surface/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" data-reveal={article.data.comingSoon ? 'zoom' : 'blur'}>
+            <div class="article-cover aspect-[16/9] w-full overflow-hidden" data-category={article.data.category}><img src={article.data.coverImage ?? covers[article.data.category]} alt="" width="640" height="360" loading="lazy" decoding="async" class="h-full w-full object-cover" /></div>
+            <div class="flex h-full flex-col gap-4 p-6">
+            <div class="font-mono text-xs uppercase tracking-[0.16em] text-low">
               {article.data.comingSoon ? c.plannedArticle : formatDate.format(article.data.publishedAt)}
             </div>
-            <div class="flex flex-wrap gap-2 mb-4">
+            <div class="flex flex-wrap gap-2">
               {article.data.tags.map((tag: string) => (
                 <Badge variant="default">{tag}</Badge>
               ))}
               {article.data.comingSoon && <Badge variant="accent">{c.comingSoon}</Badge>}
             </div>
-            <h2 class="font-display text-[1.15rem] font-semibold leading-tight text-white">
+            <h2 class="font-display text-xl font-semibold leading-snug text-white">
               {article.data.title}
             </h2>
-            <p class="text-[0.95rem] leading-7 text-secondary mb-4">{article.data.description}</p>
+            <p class="text-[0.95rem] leading-7 text-secondary">{article.data.description}</p>
             <div class="mt-auto border-t border-border pt-4">
               <span class="inline-flex items-center rounded-md border border-strong px-4 py-2 text-sm font-semibold text-secondary transition-colors group-hover:text-white">{article.data.comingSoon ? c.previewArticle : c.readArticle} →</span>
+            </div>
             </div>
           </a>
         );
@@ -150,3 +159,17 @@ const jsonLd = {
     initBlogFilters();
   </script>
 </PageLayout>
+<style is:global>
+  .article-card[data-article-category="ai-agents"] { --category:#a78bfa; }
+  .article-card[data-article-category="web-development"] { --category:#38bdf8; }
+  .article-card[data-article-category="projects-case-studies"] { --category:#34d399; }
+  .article-card[data-article-category="training-tutorials"] { --category:#fbbf24; }
+  .article-card { border-top: 2px solid var(--category); }
+  .article-card .article-cover { background: color-mix(in srgb, var(--category) 18%, #131318); }
+  .category-filter-btn[data-category="ai-agents"] { --category:#a78bfa; }
+  .category-filter-btn[data-category="web-development"] { --category:#38bdf8; }
+  .category-filter-btn[data-category="projects-case-studies"] { --category:#34d399; }
+  .category-filter-btn[data-category="training-tutorials"] { --category:#fbbf24; }
+  .category-filter-btn[data-category]:not([data-category="all"]) { border-color: var(--category); }
+  .category-filter-btn.is-active { background: var(--category, #a78bfa); color: #111116; }
+</style>

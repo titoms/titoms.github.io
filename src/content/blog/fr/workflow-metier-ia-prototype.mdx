@@ -28,6 +28,12 @@ Un prototype utile va de l’entrée à la validation :
 
 Les règles stables, comme la présence d’un identifiant ou le format d’une date, sont validées par du code classique. L’IA intervient sur le texte variable. C’est le principe illustré par le [pipeline de Keevo](/fr/projects/keevo/) : extraction, transcription, analyse puis export sont séparés dans l’application web existante. Keevo reste un projet en cours ; cet exemple ne constitue pas un résultat client ni une validation commerciale.
 
+Dans mon environnement de développement Agentic Workstation, j’ai progressivement structuré un autre pipeline : implémentation, revue indépendante et rapport. Je devais auparavant répéter des consignes, transmettre le contexte et déclencher la suite à la main. Des outils et des règles réutilisables prennent maintenant en charge ces transitions. Cela ne signifie pas que l’implémentation est fiable par défaut : un agent peut livrer un résultat convaincant à l’écran tout en laissant des problèmes d’intégration ou de maintenance.
+
+Je sépare donc ce qui exige un jugement de ce qui peut être contrôlé de façon déterministe : tests, permissions, présence des fichiers attendus, règles métier et validation humaine. Le schéma ci-dessous représente cette méthode, pas un taux de réussite observé.
+
+![Pipeline pédagogique : objectif et règles, agent IA, tests déterministes, correction si échec, revue indépendante puis validation humaine.](/blog-diagrams/pipeline-controle-ia.svg)
+
 ## Tester les échecs avant de parler de mise en service
 
 Comparez la sortie à la fiche corrigée par l’équipe. Relevez les champs faux, les omissions, le temps de contrôle et les cas qui demandent un retour au traitement manuel. Testez aussi le doublon, la coupure réseau, le document illisible et un changement de format. Prévoyez des journaux limités aux informations nécessaires et un responsable capable de couper le flux.

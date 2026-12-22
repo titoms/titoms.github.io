@@ -1,6 +1,6 @@
 ---
 title: "Workflows Claude Code pour les développeurs web"
-metaTitle: "Workflows Claude Code pour développeurs React et Node.js"
+metaTitle: "Claude Code avec React et Node.js : 7 workflows concrets"
 description: "Des workflows Claude Code concrets pour les projets React et Node.js: cadrage du contexte, plan avant le code, débogage plus rapide et qualité durable."
 publishedAt: 2026-07-22
 tags: ["Claude Code", "Développement assisté par IA", "React", "Node.js"]
@@ -64,6 +64,8 @@ Le workflow le plus rentable pour les fonctionnalités et les bugs reste test fi
 C'est particulièrement utile en React et Node.js parce que cela donne un contrat concret à l'agent. Les composants, hooks, handlers API et mappers de données deviennent plus faciles à changer quand un test décrit le comportement attendu.
 
 Pour les bugs, la même règle s'applique: reproduire d'abord, corriger ensuite. Une correction sans test de reproduction reste une hypothèse qui a fait disparaître le symptôme.
+
+Dans Agentic Workstation, j’ai relié implémentation, revue indépendante et rapport dans un pipeline réutilisable. Cette organisation m’évite de répéter le contexte et de déclencher chaque étape à la main. Elle ne rend pas les agents infaillibles : j’ai vu des implémentations plausibles laisser des défauts de fiabilité ou d’intégration. Les tests, les permissions et les règles vérifiées par du code restent des garde-fous distincts de la revue produite par une IA. J’explique cette séparation dans [un exemple de workflow métier](/fr/blog/workflow-metier-ia-prototype/).
 
 Si votre équipe veut installer cette discipline dans un projet existant, une session de [coaching projet web](/fr/services/web-project-coaching/) suffit souvent à mettre la première boucle en place.
 

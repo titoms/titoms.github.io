@@ -1,0 +1,22 @@
+---
+interface Props { locale: 'fr' | 'en' | 'es' }
+const { locale } = Astro.props;
+const content = {
+  fr: { before: 'Avant : traitement manuel', after: 'Après : proposition assistée', first: ['Document reçu', 'Copie et tri', 'Décision humaine'], second: ['Document reçu', 'Règles', 'Étape IA', 'Validation humaine', 'Export contrôlé'], exception: 'Exception → revue humaine', note: 'Schéma illustratif, pas un résultat client.' },
+  en: { before: 'Before: manual handling', after: 'After: assisted proposal', first: ['Document received', 'Copy and sort', 'Human decision'], second: ['Document received', 'Rules', 'AI step', 'Human review', 'Controlled export'], exception: 'Exception → human review', note: 'Illustrative workflow, not a client result.' },
+  es: { before: 'Antes: gestión manual', after: 'Después: propuesta asistida', first: ['Documento recibido', 'Copiar y clasificar', 'Decisión humana'], second: ['Documento recibido', 'Reglas', 'Etapa IA', 'Validación humana', 'Exportación controlada'], exception: 'Excepción → revisión humana', note: 'Flujo ilustrativo, no es un resultado de cliente.' },
+};
+const item = content[locale];
+---
+<figure class="rounded-2xl border border-border bg-surface/70 p-5 sm:p-8">
+  <div class="grid gap-8 xl:grid-cols-2">
+    <div><h3 class="font-display text-xl font-semibold text-white">{item.before}</h3><ol class="mt-5 flex flex-wrap gap-2">{item.first.map((label) => <li class="flow-node rounded-lg border border-border bg-primary px-4 py-3 text-sm text-secondary">{label}</li>)}</ol></div>
+    <div><h3 class="font-display text-xl font-semibold text-white">{item.after}</h3><ol class="mt-5 flex flex-wrap gap-2">{item.second.map((label) => <li class="flow-node rounded-lg border border-accent bg-primary px-4 py-3 text-sm text-accent">{label}</li>)}</ol><p class="mt-4 text-sm text-secondary">{item.exception}</p></div>
+  </div>
+  <figcaption class="mt-6 border-t border-border pt-4 text-xs text-low">{item.note}</figcaption>
+</figure>
+<style>
+  .flow-node { animation: flow-in .45s ease both; }
+  @keyframes flow-in { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .flow-node { animation: none; } }
+</style>

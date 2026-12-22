@@ -11,6 +11,7 @@ const blog = defineCollection({
     updatedAt: z.date().optional(),
     tags: z.array(z.string()),
     imagePrompt: z.string().optional(),
+    coverImage: z.string().optional(),
     faqs: z.array(z.object({
       question: z.string(),
       answer: z.string(),
