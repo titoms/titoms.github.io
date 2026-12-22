@@ -9,7 +9,7 @@ Astro builds static assets for the existing `fullstackchris` Worker. Its `src/wo
 | `titoms.github.io/*` | GitHub Pages static site; no Worker API |
 | `fullstackchris.dev/` and `/api/health` | HTTP 200; health returns the `fullstackchris-api` signature |
 | Branch alias `feat-fsc-business-2027-1-fullstackchris.christophe-crognier.workers.dev` | HTTP 200 for pages and `/api/health`; points to a branch Worker version, not a separate Worker |
-| Version URL `9afca713-fullstackchris.christophe-crognier.workers.dev` | PR revision `5d00bab2ca49b0a5807f96b430fd4097d3ee0ee4`; branch alias points to this version at review time |
+| Branch alias | Check the current version ID before every test; the alias changes after each upload |
 
 The production hostname currently serves a matching Worker health response. `wrangler.jsonc` sends `/api/*` to `src/worker.ts` first, then serves other paths from `env.ASSETS`. The Cloudflare GitHub integration built PR head `5d00bab2ca49b0a5807f96b430fd4097d3ee0ee4` and uploaded version `9afca713-e21c-4ba0-a343-5283dad47955` without activating it in production. A push to the feature branch uploads another version automatically. GitHub Actions Pages deploys on `main` or manual dispatch. Confirm the production branch and branch build settings in the Cloudflare dashboard before publication.
 
@@ -17,7 +17,7 @@ The production hostname currently serves a matching Worker health response. `wra
 
 ## Diagnostic form build and runtime configuration
 
-`PUBLIC_TURNSTILE_SITE_KEY` is a public **build-time** value. Set it in the Cloudflare GitHub build environment for the branch and production builds. GitHub Actions also reads the repository variable in `validate.yml` and `static.yml`. The current branch version has no rendered widget or public site key, so its form is disabled. A runtime Worker variable cannot fix an already built page. Keep `TURNSTILE_SECRET_KEY` private. The widget must allow the exact hostname used for each test; a dedicated test widget is preferable.
+`PUBLIC_TURNSTILE_SITE_KEY` is a public **build-time** value. Set it in the Cloudflare GitHub build environment for the branch and production builds. GitHub Actions also reads the repository variable in `validate.yml` and `static.yml`. The widget is visible in the branch build made after this variable was added. A runtime Worker variable cannot fix an already built page. Keep `TURNSTILE_SECRET_KEY` private. The widget must allow the exact hostname used for each test; a dedicated test widget is preferable.
 
 Set these **runtime** Worker values in the intended environment, without committing their values:
 
@@ -29,7 +29,9 @@ Set these **runtime** Worker values in the intended environment, without committ
 | `ADMIN_EMAIL` | Secret | Destination for requests |
 | `CONTACT_RATE_LIMITER` | Wrangler binding | Five requests per 60 seconds per IP, as declared in `wrangler.jsonc` |
 
-Version `e3a40e97-6fd7-4605-9506-4731660006da` lacked `EMAIL_FROM`, so an invalid-token contact request returned HTTP 503 before Turnstile verification. The subsequent PR build uploaded version `9afca713-e21c-4ba0-a343-5283dad47955` with `EMAIL_FROM`, `CONTACT_RATE_LIMITER`, `ADMIN_EMAIL`, Beehiiv, Resend and Turnstile secret bindings. An invalid-token request now returns HTTP 403. `keep_vars: true` retains dashboard plaintext variables during Wrangler uploads; Worker secrets not included in the config remain preserved. The public Turnstile key is present as a **runtime** binding on that version, but is still absent from the built HTML: it must also be set in the Cloudflare **build** environment. The sender domain's Resend verification and Turnstile hostname list still require dashboard confirmation. Never paste secret values into PR comments or logs.
+Version `76cb0b3f-462c-4ede-a65d-6aa05efb02ff` (alias on 22 December 2026 after the Turnstile build-variable change) displays the widget but **lacks `EMAIL_FROM`**. A complete fictitious request with an invalid token returns HTTP 503 on both alias and exact Version URL. Earlier version `815da03a-8b9e-4f13-88c9-ccab6544feba` had `EMAIL_FROM` and returns HTTP 403 for the same invalid token. Both versions list `ADMIN_EMAIL`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY` and `CONTACT_RATE_LIMITER`. The missing runtime binding is therefore the exact 503 cause; no Resend request is reached. The reason this particular upload omitted a Wrangler-declared variable is not visible from `wrangler versions view`: check the build's checkout SHA, upload command and Previews Base settings in Cloudflare. Do not treat `keep_vars: true` or a Production binding as proof that a branch version contains it. Never paste secret values into PR comments or logs.
+
+For each new upload, use `pnpm exec wrangler versions list --json` to identify the latest version with `workers/alias: feat-fsc-business-2027-1`, then `pnpm exec wrangler versions view <version-id> --json` to inspect **binding names and types only**. The alias is a legacy Version URL, which uses that version's bindings and can share production resources. It is not an isolated Worker Preview. [Cloudflare distinguishes Version URLs from Worker Previews](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/).
 
 The contact route rejects missing configuration, invalid or expired Turnstile tokens, hostname mismatch and rate-limit failures. `EMAIL_FROM` is required; the contact form will return 503 if it is absent. `src/server/lib/mailer.ts` sends to `https://api.resend.com/emails` only after successful verification. The page's CSP allows the Turnstile script/frame and the form sends to its own origin.
 

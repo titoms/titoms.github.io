@@ -27,7 +27,7 @@ export const sendEmail = async (
   message: EmailMessage,
 ): Promise<{ ok: boolean; status: number; error?: string }> => {
   if (!env.RESEND_API_KEY) {
-    console.error("[mailer] RESEND_API_KEY missing — email not sent", { subject: message.subject });
+    console.error("[mailer] unavailable", { reason: "missing_api_key" });
     return { ok: false, status: 0, error: "mailer not configured" };
   }
 
@@ -56,14 +56,13 @@ export const sendEmail = async (
     });
 
     if (!response.ok) {
-      const body = await response.text().catch(() => "");
-      console.error("[mailer] resend failure", { status: response.status, body: body.slice(0, 500) });
+      console.error("[mailer] resend failure", { status: response.status });
       return { ok: false, status: response.status, error: "resend failure" };
     }
 
     return { ok: true, status: response.status };
-  } catch (error) {
-    console.error("[mailer] network error", { error: String(error) });
+  } catch {
+    console.error("[mailer] network error");
     return { ok: false, status: 0, error: "network error" };
   }
 };
