@@ -13,6 +13,7 @@ faqs:
     answer: "No. It is written to be tool-agnostic. The OpenCode case study is one data point; the categories (filesystem, process, network, credentials, tools, permissions) apply to Claude Code, Codex and any other coding agent with shell and file access."
   - question: "What does a passing confinement test actually prove?"
     answer: "That one specific escape attempt was blocked in one specific environment. It does not prove general security, and it does not automatically cover a new provider, CLI version, plugin or operating system."
+coverImage: "/blog-covers/ai-coding-agent-security-checklist.webp"
 ---
 
 A chat-based AI assistant that drafts text is a low-risk surface. A coding agent with shell and filesystem access is not the same category of risk, because it can read, write and execute, often with whatever permissions and environment variables its process happens to inherit. Treating the two the same is the most common security mistake I see.

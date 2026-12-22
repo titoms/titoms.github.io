@@ -13,11 +13,16 @@ faqs:
     answer: "No. The lifecycle works with a single CLI agent, one worktree per issue and GitHub Actions running your existing checks. A Control Plane only pays for itself once you are running several concurrent tasks and recovering from interruptions by hand."
   - question: "What happens when a worker fails halfway through?"
     answer: "The run should stop rather than guess. A checkpoint records what was attempted and what validated, so the next attempt resumes from a known state instead of re-deriving it from a partial diff."
+coverImage: "/blog-covers/autonomous-ai-coding-agents-github-workflow.webp"
 ---
+import ProcessSteps from '../../../components/diagrams/ProcessSteps.astro';
+
 
 A coding agent that can read a repository and write a pull request is not the same thing as a workflow you can leave unattended. The gap between the two is a lifecycle: a way to admit work, bound what an agent is allowed to touch, supervise execution, and decide — with evidence, not vibes — whether the result is mergeable.
 
 This is a report on the lifecycle I run in `agentic-workstation`, my experiment in letting Codex, Claude Code and OpenCode work from GitHub issues to pull requests with limited supervision. For the underlying model/agent/harness distinction, see [harness engineering for reliable agents](/blog/harness-engineering-agents-ia-fiables/); for the environment itself, see [my multi-provider Linux workstation](/blog/setup-developpement-ia-omarchy-codex-claude-opencode/). This article stays on the operational loop between those two: how a task actually moves from an issue to a reviewable diff.
+
+<ProcessSteps kind="issue" locale="en" />
 
 ## Why prompting alone does not scale
 

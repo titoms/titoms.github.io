@@ -27,6 +27,7 @@ const availableLocales = (['en', 'fr', 'es'] as const).filter((loc) =>
 
 const sectionClass = "mx-auto w-full max-w-site px-6 py-20 sm:px-8 lg:px-10";
 const articleUrl = `https://fullstackchris.dev${localePrefix}/blog/${slug}/`;
+const articleOgImage = `https://fullstackchris.dev/blog-covers/${slug}-og.jpg`;
 const pageTitle = article.data.metaTitle ?? article.data.title;
 const formatDate = new Intl.DateTimeFormat(c.dateLocale, {
   month: 'long',
@@ -51,6 +52,7 @@ const jsonLd: object[] = [
     dateModified: (article.data.updatedAt ?? article.data.publishedAt).toISOString(),
     url: articleUrl,
     mainEntityOfPage: articleUrl,
+    image: articleOgImage,
     keywords: article.data.tags.join(", "),
     isPartOf: {
       "@type": "Blog",
@@ -88,6 +90,7 @@ if (article.data.faqs.length > 0) {
   title={`${pageTitle} - fullstackchris.dev`}
   description={article.data.description}
   canonical={articleUrl}
+  ogImage={articleOgImage}
   ogType="article"
   jsonLd={jsonLd}
   availableLocales={availableLocales}

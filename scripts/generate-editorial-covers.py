@@ -4,7 +4,7 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parents[1] / "public" / "blog-covers"
 OUT.mkdir(exist_ok=True)
 
-COLORS = {"process-map": ("#163943", "#6ac8c7"), "workflow-prototype": ("#28304d", "#a9b5fb"), "approach-choice": ("#3e3228", "#e5b97b"), "claude-workflows": ("#302c4b", "#b3a5f2"), "local-ai-tauri": ("#193d3b", "#7bdfc9"), "mvp-cost": ("#253747", "#82c4ef")}
+COLORS = {"process-map": ("#302c4b", "#a78bfa"), "workflow-prototype": ("#302c4b", "#a78bfa"), "approach-choice": ("#3e3228", "#fbbf24"), "claude-workflows": ("#302c4b", "#a78bfa"), "local-ai-tauri": ("#193d3b", "#34d399"), "mvp-cost": ("#3e3228", "#fbbf24")}
 
 def rect(x, y, w, h, color, rx=10, stroke="none"):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{color}" stroke="{stroke}" stroke-width="2"/>'

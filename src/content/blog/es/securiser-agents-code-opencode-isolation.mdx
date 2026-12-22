@@ -13,11 +13,16 @@ faqs:
     answer: "No. Las restricciones de la aplicación no sustituyen la separación de proceso, usuario, filesystem, red y secretos a nivel del sistema."
   - question: "¿Cómo evitar exagerar el resultado de un test de confinamiento?"
     answer: "Define la propiedad exacta, prueba posibles escapes y documenta lo que queda fuera. Un test verde solo demuestra el escenario cubierto."
+coverImage: "/blog-covers/securiser-agents-code-opencode-isolation.webp"
 ---
+import ProcessSteps from '../../../components/diagrams/ProcessSteps.astro';
+
 
 La palabra «sandbox» suele transmitir una seguridad mayor que la configuración real. Lo comprobé al trabajar en el aislamiento de workers OpenCode dentro de un entorno multi-agent. Un worker puede parecer limitado y, sin embargo, heredar configuración global, datos organizativos o plugins que no estaban previstos.
 
 Este artículo describe un incidente y un método de diagnóstico, no una garantía universal. Se omiten nombres de entorno, rutas privadas y credenciales.
+
+<ProcessSteps kind="security" locale="es" />
 
 ## El incidente: un worker no era tan neutro como esperábamos
 

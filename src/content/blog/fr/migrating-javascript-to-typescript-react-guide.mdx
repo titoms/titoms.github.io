@@ -13,11 +13,16 @@ faqs:
     answer: "Non. Un module hérité peut rester en JavaScript et recevoir un fichier de déclaration .d.ts écrit à la main à côté, pour que le reste du code bénéficie d'un typage complet sans réécriture risquée en une seule fois."
   - question: "Le type any est-il parfois acceptable ?"
     answer: "Rarement, et en général seulement comme marqueur temporaire pendant une migration. unknown est presque toujours le meilleur défaut — il force à restreindre le type avant d'utiliser la valeur, au lieu de désactiver silencieusement les vérifications."
+coverImage: "/blog-covers/migrating-javascript-to-typescript-react-guide.webp"
 ---
+import ProcessSteps from '../../../components/diagrams/ProcessSteps.astro';
+
 
 La plupart des guides « migrer vers TypeScript » montrent des extraits isolés qui ne se connectent à rien. Celui-ci suit un seul code réel — les exercices que j'utilise dans une formation de deux jours en TypeScript et React pour des développeurs expérimentés venant d'un autre langage typé — depuis une application JavaScript classique jusqu'à son équivalent React et TypeScript. Le [dépôt public](https://github.com/titoms/cours-typescript-starter) contient les starters et les exercices ; les exemples précis ci-dessous viennent de ses implémentations de référence `day-1-vanilla` et `day-2-react`.
 
 L'application elle-même est volontairement petite : une liste d'équipements avec recherche, filtrage par catégorie et un statut modifiable. Assez petite pour être lue de bout en bout, assez réaliste pour rencontrer les problèmes qui se posent vraiment lors d'une migration.
+
+<ProcessSteps kind="migration" locale="fr" />
 
 ## Pourquoi migrer, et ce que TypeScript apporte réellement
 
