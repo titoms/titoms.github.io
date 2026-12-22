@@ -1,0 +1,49 @@
+---
+title: "AI training, workflow automation or custom software: where should you start?"
+metaTitle: "AI training vs automation vs custom development"
+description: "Choose a sensible first step based on skills, repeated work, business constraints and the ability to check outcomes."
+publishedAt: 2026-12-22
+tags: ["AI training", "Automation", "Custom software", "Small business"]
+language: en
+category: "training-tutorials"
+coverImage: "/blog-covers/formation-ia-automatisation-developpement-sur-mesure.webp"
+---
+
+import EditorialDiagram from '../../../components/diagrams/EditorialDiagram.astro';
+
+“We need AI training” can describe three different problems: a team cannot use tools it already has, a workflow repeats the same manual steps, or existing software does not support the job. The right first move depends on which problem is real.
+
+## Train when working habits need to change
+
+Training helps when people have an appropriate tool and real tasks, but lack a way to frame requests, check answers or protect data. It should use their own work, include exercises and explain when AI is a poor fit. A general presentation followed by a list of prompts will not fix missing access or unclear responsibilities.
+
+When I teach AI tools, I often see a request for an answer or implementation before the surrounding context is ready. Dependencies, business constraints and success criteria are left unstated. I focus on breaking down the problem, preparing the environment and checking the output. Prompting alone cannot replace those skills.
+
+For a development team, [AI training for developers](/formations/ia-developpeurs/) covers supervision, permissions, tests and review. An administrative team would need a different programme, scoped around its own work.
+
+## Automate when the workflow is stable
+
+For repetitive steps with known rules, first check whether existing tools can exchange data. A complete form may simply create a task and notify the right person. Conventional integration is enough. Variable text or mixed documents may benefit from an AI-assisted draft followed by human review.
+
+The counterexample is a procedure applied differently by every department. Software will reproduce the disagreement and multiply exceptions. The [process selection guide](/blog/identifier-processus-automatisables-ia-pme/) helps expose that issue before buying a tool.
+
+## Build custom software when the constraints demand it
+
+An internal tool makes sense when business rules, permissions, integrations or review screens do not fit existing products. Budget for maintenance, security, documentation and recovery from errors. The [AI workflow prototype guide](/blog/workflow-metier-ia-prototype/) describes a testable first slice.
+
+[Keevo](/projects/keevo/) illustrates why layers matter: file processing, transcription, analysis and export have different requirements. Its web application works, but desktop packaging remains in progress. This personal project does not establish a return on investment for another company.
+
+As I moved the web application towards a desktop shell, I faced new questions about user experience, packaging, distribution and deployment. AI helped me explore and implement parts of the work, but I still had to understand those constraints and test the target environment.
+
+## A small decision guide
+
+<EditorialDiagram kind="choice" locale="en" />
+
+| Observed situation | Reasonable first step |
+| --- | --- |
+| Suitable tool exists, but use and checking are weak | Targeted training with a real exercise |
+| Clear rules and repeated data entry | Simplify, then use conventional automation |
+| Variable documents and checkable output | AI-assisted prototype with human approval |
+| Distinct business constraints and integrations | Scope a custom internal tool |
+
+These approaches can work together: an automation without skills transfer is hard to maintain. An [AI audit and automation diagnostic](/diagnostic-ia/) can compare options, risks and likely scope before a quote. The [NIST AI Risk Management Framework](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) also stresses managing risk throughout the lifecycle, beyond the demo.

@@ -13,6 +13,7 @@ faqs:
     answer: "No. Está escrita para ser agnóstica de herramienta. El caso de OpenCode es un único dato; las categorías (filesystem, proceso, red, credenciales, herramientas, permisos) aplican a Claude Code, Codex y cualquier otro agente de código con acceso a shell y archivos."
   - question: "¿Qué demuestra realmente un test de confinamiento que pasa?"
     answer: "Que un intento de escape concreto fue bloqueado en un entorno concreto. No demuestra seguridad general, ni cubre automáticamente un nuevo provider, una versión de CLI, un plugin o un sistema operativo distinto."
+coverImage: "/blog-covers/ai-coding-agent-security-checklist.webp"
 ---
 
 Un asistente de IA conversacional que redacta texto es una superficie de bajo riesgo. Un agente de código con acceso a shell y filesystem no está en la misma categoría de riesgo, porque puede leer, escribir y ejecutar, a menudo con los permisos y variables de entorno que su proceso resulta heredar. Tratar a ambos igual es el error de seguridad más común que veo.

@@ -14,11 +14,16 @@ faqs:
   - question: "Is Rova finished?"
     answer: "No. It is an in-progress React Native app with its core navigation, auth and trip-creation flows built against a design reference; several features called out in the product spec are explicitly deferred."
 comingSoon: false
+coverImage: "/blog-covers/ai-generated-prototype-to-production-ready-app.webp"
 ---
+import ProcessSteps from '../../../components/diagrams/ProcessSteps.astro';
+
 
 A prototype that looks finished is not the same claim as an app that is finished. That gap is easy to lose track of when the prototype itself is high-fidelity — clickable screens, a real design system, realistic copy — because it *feels* like most of the work is done. It isn't. The part that's done is the part that's cheapest to redo.
 
 This is a report on that gap as it plays out in Rova, a travel-companion app I'm building. Rova has two separate deliverables in the same repository: a ~45-screen interactive prototype (light/dark, a full "Atlas Quest" design system) built as a UX/UI reference, and a React Native production build — navigation, auth, trip creation, group flows — aligned token-by-token to that reference but built as its own codebase from day one, not generated from the prototype's markup.
+
+<ProcessSteps kind="production" locale="en" />
 
 ## Why the prototype and the app are not the same artifact
 

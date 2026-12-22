@@ -31,8 +31,12 @@ const languageLinks = availableLocales.map((locale) => ({
 <BaseLayout {...props} availableLocales={availableLocales}>
   <slot name="head" slot="head" />
   <SiteHeader locale={currentLocale} languageLinks={languageLinks} currentPath={Astro.url.pathname} showCart={showCart} />
-  <main>
+  <main class="page-main">
     <slot />
   </main>
   <SiteFooter locale={currentLocale} languageLinks={languageLinks} />
 </BaseLayout>
+<style is:global>
+  .page-main { padding-top: 72px; }
+  .page-main [id] { scroll-margin-top: 88px; }
+</style>

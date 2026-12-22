@@ -1,0 +1,49 @@
+---
+title: "Formation IA, automatisation ou outil sur mesure : par quoi commencer ?"
+metaTitle: "Formation IA, automatisation ou développement sur mesure : choisir"
+description: "Une méthode pour choisir entre montée en compétences, automatisation et développement interne selon le problème, les contraintes et la maturité de l’équipe."
+publishedAt: 2026-12-22
+tags: ["Formation IA", "Automatisation", "Développement sur mesure", "PME"]
+language: fr
+category: "training-tutorials"
+coverImage: "/blog-covers/formation-ia-automatisation-developpement-sur-mesure.webp"
+---
+
+import EditorialDiagram from '../../../components/diagrams/EditorialDiagram.astro';
+
+« Il nous faut une formation IA » peut recouvrir trois problèmes : une équipe ne sait pas utiliser les outils disponibles, un processus répète les mêmes manipulations, ou les logiciels actuels ne permettent pas le travail attendu. La première étape est de distinguer ces besoins.
+
+## Former quand la pratique doit changer
+
+Une formation est adaptée si les personnes disposent déjà d’un outil et de cas d’usage, mais manquent de méthode pour formuler une demande, vérifier une réponse ou protéger les données. Elle doit s’appuyer sur leurs tâches, prévoir des exercices et montrer quand ne pas utiliser l’IA. Une présentation générale suivie d’une liste de prompts ne règle pas un problème d’organisation ou d’accès aux données.
+
+Lorsque j’enseigne les outils d’IA, je vois souvent une demande de réponse ou d’implémentation formulée avant que le contexte soit prêt. Les dépendances, les contraintes métier et les critères de réussite restent implicites. J’insiste donc sur la décomposition du problème, la préparation de l’environnement et la vérification du résultat : ce sont des compétences que la seule maîtrise d’un prompt ne remplace pas.
+
+Pour une équipe de développement, la [formation IA pour développeurs](/fr/formations/ia-developpeurs/) couvre notamment supervision, permissions, tests et revue. Un service administratif aurait besoin d’un programme différent : il faut le cadrer, pas lui recycler un cours technique.
+
+## Automatiser quand le flux est stable
+
+Si les étapes sont répétitives et les règles connues, commencez par vérifier si vos outils peuvent déjà échanger les données. Exemple : un formulaire complet crée une tâche et alerte la bonne personne. Une intégration classique est souvent suffisante. Si l’entrée est du texte libre ou des documents hétérogènes, une étape IA peut préparer une proposition, suivie d’un contrôle humain.
+
+Le contre-exemple : automatiser une procédure que chaque service applique différemment. Le logiciel reproduira les désaccords et multipliera les exceptions. La [méthode de tri des processus](/fr/blog/identifier-processus-automatisables-ia-pme/) permet de repérer ce cas avant d’acheter un outil.
+
+## Développer sur mesure quand les contraintes l’exigent
+
+Un outil interne devient pertinent lorsque les règles métier, les droits d’accès, les intégrations ou l’interface de contrôle ne tiennent pas dans les solutions existantes. Il faut alors prévoir maintenance, sécurité, documentation et reprise en cas d’erreur. Le [prototype de workflow assisté par IA](/fr/blog/workflow-metier-ia-prototype/) décrit une première tranche testable.
+
+Le cas de [Keevo](/fr/projects/keevo/) montre pourquoi il faut séparer les couches : traitement des fichiers, transcription, analyse et export. Son application web fonctionne, mais le packaging desktop est encore en cours. Ce projet personnel illustre un choix d’architecture ; il ne prouve aucun retour sur investissement pour une autre entreprise.
+
+En passant de cette application web à un shell desktop, j’ai rencontré de nouvelles questions d’expérience utilisateur, de packaging, de distribution et de déploiement. L’IA aide à explorer et à implémenter certaines pièces, mais elle ne supprime pas le travail de compréhension de ces contraintes ni les essais sur l’environnement cible.
+
+## Décider avec une petite grille
+
+<EditorialDiagram kind="choice" locale="fr" />
+
+| Situation observée | Premier pas raisonnable |
+| --- | --- |
+| Outil disponible, erreurs d’usage ou manque de contrôle | Formation ciblée et exercice sur cas réel |
+| Règles claires, saisies répétées | Simplification puis automatisation classique |
+| Documents variables, résultat vérifiable | Prototype IA assistée avec validation humaine |
+| Contraintes et intégrations propres au métier | Cadrage d’un outil sur mesure |
+
+Ces options se combinent : une automatisation sans transfert de compétences devient vite fragile. Le [diagnostic IA](/fr/diagnostic-ia/) sert à comparer les pistes, leurs risques et leur coût avant un devis. Le [cadre NIST](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) rappelle de mesurer et gérer les risques tout au long du cycle de vie, pas seulement lors d’une démonstration.

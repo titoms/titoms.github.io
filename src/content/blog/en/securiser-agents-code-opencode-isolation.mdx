@@ -13,11 +13,16 @@ faqs:
     answer: "No. Application restrictions do not replace process, user, filesystem, network and secret separation at the system boundary."
   - question: "How can a confinement test avoid overclaiming?"
     answer: "Define the exact property, test plausible escape paths and document what remains outside the test. A green test proves only the covered scenario."
+coverImage: "/blog-covers/securiser-agents-code-opencode-isolation.webp"
 ---
+import ProcessSteps from '../../../components/diagrams/ProcessSteps.astro';
+
 
 The word “sandbox” often creates a stronger security impression than the configuration actually provides. I saw this while working on OpenCode worker isolation in a multi-agent environment. A worker can look constrained while inheriting global configuration, organizational data or plugins that were never intended for it.
 
 This article describes an incident and a diagnostic method, not a universal security guarantee. Environment names, private paths and credentials are intentionally omitted.
+
+<ProcessSteps kind="security" locale="en" />
 
 ## The incident: a worker was not as neutral as expected
 

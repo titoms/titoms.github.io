@@ -1,0 +1,43 @@
+---
+interface Props { kind: 'issue' | 'security' | 'migration' | 'production'; locale?: 'en' | 'fr' | 'es' }
+const { kind, locale = 'en' } = Astro.props;
+const copy = {
+  en: {
+    issue: { title: 'From an issue to a reviewable change', steps: ['Scoped issue', 'Isolated worktree', 'Agent implementation', 'Independent checks', 'Human PR review'], note: 'The review is a decision point, not an automatic merge.' },
+    security: { title: 'Boundaries around a coding agent', steps: ['Untrusted input', 'Isolated workspace', 'Limited tool access', 'Independent verification'], note: 'Each boundary limits what a mistaken or malicious instruction can reach.' },
+    migration: { title: 'A gradual TypeScript migration', steps: ['Observe data shapes', 'Define types', 'Validate external data', 'Migrate components'], note: 'A type assertion alone does not validate runtime data.' },
+    production: { title: 'What separates a prototype from a release', steps: ['UX reference', 'Data contracts', 'State and errors', 'Security and tests', 'Release process'], note: 'A visual prototype does not prove that the later stages are complete.' },
+  },
+  fr: {
+    issue: { title: 'D’une issue à une modification relisible', steps: ['Issue bornée', 'Worktree isolé', 'Implémentation par agent', 'Contrôles indépendants', 'Revue humaine de la PR'], note: 'La revue est une décision, pas une fusion automatique.' },
+    security: { title: 'Les frontières autour d’un agent de code', steps: ['Entrée non fiable', 'Espace isolé', 'Outils limités', 'Vérification indépendante'], note: 'Chaque frontière limite les effets d’une instruction erronée ou malveillante.' },
+    migration: { title: 'Une migration TypeScript progressive', steps: ['Observer les données', 'Définir les types', 'Valider les entrées externes', 'Migrer les composants'], note: 'Une assertion de type ne valide pas les données à l’exécution.' },
+    production: { title: 'Du prototype à la livraison', steps: ['Référence UX', 'Contrats de données', 'États et erreurs', 'Sécurité et tests', 'Publication'], note: 'Un prototype visuel ne prouve pas que les étapes suivantes sont achevées.' },
+  },
+  es: {
+    issue: { title: 'De una issue a un cambio revisable', steps: ['Issue delimitada', 'Worktree aislado', 'Implementación del agente', 'Controles independientes', 'Revisión humana de la PR'], note: 'La revisión requiere una decisión, no una fusión automática.' },
+    security: { title: 'Límites alrededor de un agente de código', steps: ['Entrada no fiable', 'Entorno aislado', 'Herramientas limitadas', 'Verificación independiente'], note: 'Cada límite reduce el alcance de una instrucción errónea o maliciosa.' },
+    migration: { title: 'Una migración gradual a TypeScript', steps: ['Observar los datos', 'Definir los tipos', 'Validar datos externos', 'Migrar componentes'], note: 'Una aserción de tipo no valida datos en tiempo de ejecución.' },
+    production: { title: 'Del prototipo a la entrega', steps: ['Referencia UX', 'Contratos de datos', 'Estados y errores', 'Seguridad y pruebas', 'Publicación'], note: 'Un prototipo visual no demuestra que las etapas posteriores estén terminadas.' },
+  },
+}[locale][kind];
+---
+<figure class={`process-steps process-${kind}`} aria-label={copy.title}>
+  <figcaption class="process-title">{copy.title}</figcaption>
+  <ol class="process-list">
+    {copy.steps.map((step, index) => <li><span class="process-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><span>{step}</span></li>)}
+  </ol>
+  <p class="process-note">{copy.note}</p>
+</figure>
+<style>
+  .process-steps{margin:2rem 0;padding:1.5rem;border:1px solid #495466;border-radius:16px;background:linear-gradient(145deg,#17202d,#11161e);color:#eaf1f8}
+  .process-title{margin:0 0 1.25rem;font-weight:700;font-size:1rem}
+  .process-list{display:grid;grid-template-columns:repeat(var(--steps),minmax(0,1fr));gap:.5rem;list-style:none;padding:0;margin:0}
+  .process-issue,.process-production{--steps:5}.process-security,.process-migration{--steps:4}
+  .process-list li{position:relative;display:flex;flex-direction:column;gap:.7rem;min-height:6.5rem;padding:1rem;border:1px solid #58667b;border-radius:10px;background:#202b39;font-size:.78rem;line-height:1.4;font-weight:600}
+  .process-list li:not(:last-child)::after{content:'→';position:absolute;right:-.55rem;top:50%;z-index:1;transform:translateY(-50%);color:#d2dbe5;background:#17202d;padding:0 .12rem}
+  .process-number{color:#c3a9ff;font:700 .7rem var(--font-mono)}
+  .process-security .process-number{color:#b4a1ef}.process-migration .process-number{color:#f2c575}.process-production .process-number{color:#83d9b7}
+  .process-note{margin:1rem 0 0;color:#b9c9d8;font-size:.78rem;line-height:1.5}
+  @media(max-width:700px){.process-list{grid-template-columns:1fr}.process-list li{min-height:0;flex-direction:row;align-items:center}.process-list li:not(:last-child)::after{content:'↓';right:auto;left:1.2rem;top:auto;bottom:-.7rem;transform:none}}
+</style>

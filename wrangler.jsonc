@@ -3,6 +3,7 @@
   "name": "fullstackchris",
   "main": "src/worker.ts",
   "compatibility_date": "2026-06-13",
+  "keep_vars": true,
   "assets": {
     "binding": "ASSETS",
     "directory": "./dist",
@@ -10,6 +11,12 @@
   },
   "observability": {
     "enabled": true
+  },
+  "ratelimits": [
+    { "name": "CONTACT_RATE_LIMITER", "namespace_id": "2027001", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "vars": {
+    "EMAIL_FROM": "contact@fullstackchris.dev"
   },
   // Shop and booking are disabled until their real Cloudflare resources are
   // configured. Re-add D1/KV/R2 bindings with production IDs at go-live.

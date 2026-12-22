@@ -76,7 +76,7 @@ const xDefaultHref = new URL(getRelativeLocaleUrl(availableLocales.includes(defa
     <meta name="generator" content={Astro.generator} />
 
     <!-- Security headers (meta-tag subset; GitHub Pages does not allow custom HTTP response headers) -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://assets.calendly.com https://js.stripe.com; style-src 'self' 'unsafe-inline' https://assets.calendly.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://calendly.com https://js.stripe.com https://hooks.stripe.com; connect-src 'self' https://cloudflareinsights.com https://api.stripe.com; object-src 'none'; base-uri 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://assets.calendly.com https://js.stripe.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://assets.calendly.com https://challenges.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://calendly.com https://js.stripe.com https://hooks.stripe.com https://challenges.cloudflare.com; connect-src 'self' https://cloudflareinsights.com https://api.stripe.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <title>{title}</title>

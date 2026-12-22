@@ -13,11 +13,16 @@ faqs:
     answer: "No. A legacy module can stay in JavaScript and get a hand-written .d.ts declaration file next to it, so the rest of the codebase gets full typing without a risky big-bang rewrite."
   - question: "Is `any` ever an acceptable type?"
     answer: "Rarely, and usually only as a temporary marker during migration. `unknown` is almost always the better default — it forces you to narrow the type before using the value, instead of silently disabling checks."
+coverImage: "/blog-covers/migrating-javascript-to-typescript-react-guide.webp"
 ---
+import ProcessSteps from '../../../components/diagrams/ProcessSteps.astro';
+
 
 Most "migrate to TypeScript" guides show isolated snippets that don't connect to anything. This one follows a single, real codebase — the exercises I use in a two-day TypeScript and React training for experienced developers moving from another typed language — from a working vanilla JavaScript app to its React and TypeScript equivalent. The [public repository](https://github.com/titoms/cours-typescript-starter) has the starters and exercises; the specific examples below are drawn from its `day-1-vanilla` and `day-2-react` reference implementations.
 
 The app itself is small on purpose: an equipment list with search, category filtering and a status you can edit. Small enough to read end to end, realistic enough to hit the problems that actually show up in a migration.
+
+<ProcessSteps kind="migration" locale="en" />
 
 ## Why migrate, and what TypeScript actually buys you
 

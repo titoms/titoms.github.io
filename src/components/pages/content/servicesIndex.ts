@@ -27,21 +27,21 @@ export interface ServicesIndexContent {
 export const servicesIndex: Record<'en' | 'fr' | 'es', ServicesIndexContent> = {
   en: {
     meta: {
-      title: 'Services — Web Project Coaching, Full-Stack Development, MVP Workshop and Custom MVP | fullstackchris.dev',
-      description: 'Web project coaching, full-stack development days, the AI Clarity Bootstrap Workshop and custom MVP development — React, Node.js, TypeScript and AI-assisted workflows for founders, freelancers and small teams.',
+      title: 'Services — AI Audit, Coaching, Development and MVP | fullstackchris.dev',
+      description: 'AI audit and automation, web project coaching, full-stack development days, MVP workshops and custom MVP development for small teams.',
     },
-    jsonLd: { description: 'Coaching, development days, MVP workshops and custom MVP development.' },
+    jsonLd: { description: 'AI audit and automation, coaching, development days, MVP workshops and custom MVP development.' },
     breadcrumbCurrent: 'Services',
     eyebrow: 'Clarify · Plan · Build · Launch',
-    h1Lead: 'Four ways to move your web project ',
+    h1Lead: 'Practical ways to move your work ',
     h1Accent: 'forward.',
-    lead: "Whether you have a blurry idea, a blocked codebase or a product to launch — there's an entry point sized to exactly where you are right now.",
+    lead: 'From a blocked codebase to a business process worth reviewing, choose the service that fits the problem you have today.',
     primaryCta: 'Book a 30-minute call',
     secondaryCta: 'See how it fits together',
     ladder: {
       eyebrow: 'HOW IT FITS TOGETHER',
       h2: 'One connected path from idea to launch.',
-      lead: 'Most clients start with the smallest useful step, then continue only when the project is clearer. Each offer connects cleanly to the next — no restarting with someone new.',
+      lead: 'Start with the smallest useful step. Continue when the scope is clearer and the next step is justified.',
       nodes: [
         { label: 'Learn', name: 'Newsletter', desc: 'Stay sharp on AI web dev, monthly.' },
         { label: 'Clarify', name: 'Coaching', desc: 'Diagnose the blocker, pick the next move.' },
@@ -79,21 +79,21 @@ export const servicesIndex: Record<'en' | 'fr' | 'es', ServicesIndexContent> = {
   },
   fr: {
     meta: {
-      title: 'Services — Coaching projet web, développement full-stack, atelier MVP et MVP sur mesure | fullstackchris.dev',
-      description: "Coaching de projet web, journées de développement full-stack, l'atelier AI Clarity Bootstrap et développement MVP sur mesure — React, Node.js, TypeScript et workflows assistés par IA pour fondateurs, freelances et petites équipes.",
+      title: 'Services — Audit IA, coaching, développement et MVP | fullstackchris.dev',
+      description: 'Audit IA et automatisation, coaching projet web, journées de développement, atelier MVP et développement sur mesure pour les petites équipes.',
     },
-    jsonLd: { description: 'Coaching, journées de développement, ateliers MVP et développement MVP sur mesure.' },
+    jsonLd: { description: 'Audit IA et automatisation, coaching, journées de développement, ateliers MVP et développement sur mesure.' },
     breadcrumbCurrent: 'Services',
     eyebrow: 'Clarifier · Planifier · Construire · Lancer',
-    h1Lead: 'Quatre façons de faire avancer votre projet web',
+    h1Lead: 'Des services pour faire avancer votre activité',
     h1Accent: '.',
-    lead: "Que vous ayez une idée floue, un code bloqué ou un produit à lancer — il y a un point d'entrée à la taille exacte de votre situation actuelle.",
+    lead: 'Un code bloqué, un produit à cadrer ou un processus métier à examiner : choisissez une prestation adaptée au problème présent.',
     primaryCta: 'Réserver un appel de 30 minutes',
     secondaryCta: 'Voir comment ça s\'articule',
     ladder: {
       eyebrow: "COMMENT ÇA S'ARTICULE",
       h2: "Un parcours cohérent, de l'idée au lancement.",
-      lead: "La plupart des clients commencent par la plus petite étape utile, puis continuent seulement quand le projet est plus clair. Chaque offre s'enchaîne proprement avec la suivante — pas besoin de repartir de zéro avec quelqu'un d'autre.",
+      lead: 'Commencez par la plus petite étape utile. Poursuivez quand le périmètre est plus clair et que la suite se justifie.',
       nodes: [
         { label: 'Apprendre', name: 'Newsletter', desc: 'Restez à jour sur le dev web IA, chaque mois.' },
         { label: 'Clarifier', name: 'Coaching', desc: 'Diagnostiquer le blocage, choisir la prochaine action.' },
@@ -131,21 +131,21 @@ export const servicesIndex: Record<'en' | 'fr' | 'es', ServicesIndexContent> = {
   },
   es: {
     meta: {
-      title: 'Servicios — Coaching de proyecto web, desarrollo full-stack, taller MVP y MVP a medida | fullstackchris.dev',
-      description: 'Coaching de proyecto web, jornadas de desarrollo full-stack, el Taller AI Clarity Bootstrap y desarrollo de MVP a medida — React, Node.js, TypeScript y flujos asistidos por IA para fundadores, freelancers y equipos pequeños.',
+      title: 'Servicios — Auditoría de IA, coaching, desarrollo y MVP | fullstackchris.dev',
+      description: 'Auditoría de IA y automatización, coaching web, jornadas de desarrollo, taller MVP y desarrollo a medida para equipos pequeños.',
     },
-    jsonLd: { description: 'Coaching, jornadas de desarrollo, talleres MVP y desarrollo de MVP a medida.' },
+    jsonLd: { description: 'Auditoría de IA y automatización, coaching, jornadas de desarrollo, talleres MVP y desarrollo a medida.' },
     breadcrumbCurrent: 'Servicios',
     eyebrow: 'Clarificar · Planificar · Construir · Lanzar',
-    h1Lead: 'Cuatro formas de avanzar en tu proyecto web',
+    h1Lead: 'Servicios para avanzar en tu actividad',
     h1Accent: '.',
-    lead: 'Ya sea que tengas una idea difusa, un código bloqueado o un producto que lanzar — hay un punto de entrada del tamaño exacto de tu situación actual.',
+    lead: 'Un código bloqueado, un producto por definir o un proceso de negocio por revisar: elige el servicio adecuado para el problema actual.',
     primaryCta: 'Reservar una llamada de 30 minutos',
     secondaryCta: 'Ver cómo encaja todo',
     ladder: {
       eyebrow: 'CÓMO ENCAJA TODO',
       h2: 'Un recorrido claro, de la idea al lanzamiento.',
-      lead: 'La mayoría de los clientes empiezan por el paso útil más pequeño y continúan solo cuando el proyecto está más claro. Cada oferta conecta limpiamente con la siguiente — sin volver a empezar con otra persona.',
+      lead: 'Empieza por el paso útil más pequeño. Continúa cuando el alcance esté claro y el siguiente paso esté justificado.',
       nodes: [
         { label: 'Aprender', name: 'Newsletter', desc: 'Mantente al día en desarrollo web con IA, cada mes.' },
         { label: 'Clarificar', name: 'Coaching', desc: 'Diagnosticar el bloqueo, elegir el siguiente paso.' },

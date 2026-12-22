@@ -13,11 +13,16 @@ faqs:
     answer: "No. El ciclo funciona con un solo agente CLI, un worktree por issue y GitHub Actions ejecutando tus checks existentes. Un Control Plane solo se amortiza cuando gestionas varias tareas concurrentes y recuperas manualmente cada interrupción."
   - question: "¿Qué pasa si un worker falla a mitad de camino?"
     answer: "La ejecución debe detenerse en lugar de adivinar. Un checkpoint registra qué se intentó y qué se validó, para que el siguiente intento parta de un estado conocido en vez de reconstruirlo a partir de un diff parcial."
+coverImage: "/blog-covers/autonomous-ai-coding-agents-github-workflow.webp"
 ---
+import ProcessSteps from '../../../components/diagrams/ProcessSteps.astro';
+
 
 Un agente de código capaz de leer un repositorio y escribir un pull request no es lo mismo que un workflow que se pueda dejar sin supervisión. La diferencia entre ambos es un ciclo de vida: una forma de admitir una tarea, acotar lo que un agente puede tocar, supervisar la ejecución y decidir —con evidencia, no con una impresión— si el resultado es mergeable.
 
 Este artículo describe el ciclo de vida que ejecuto en `agentic-workstation`, mi experimento para que Codex, Claude Code y OpenCode trabajen desde una issue de GitHub hasta un pull request con supervisión limitada. Para la distinción modelo/agente/harness de fondo, ver [harness engineering para agentes fiables](/es/blog/harness-engineering-agents-ia-fiables/); para el entorno en sí, ver [mi workstation Linux multi-provider](/es/blog/setup-developpement-ia-omarchy-codex-claude-opencode/). Este artículo se queda en el bucle operativo entre ambos: cómo una tarea pasa realmente de una issue a un diff revisable.
+
+<ProcessSteps kind="issue" locale="es" />
 
 ## Por qué el prompting a secas no escala
 

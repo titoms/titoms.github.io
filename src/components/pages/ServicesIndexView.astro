@@ -11,6 +11,15 @@ const c = servicesIndex[locale];
 const localePrefix = locale === 'en' ? '' : `/${locale}`;
 const bookCallUrl = getLocalizedPath(BOOK_CALL_URL, locale);
 const servicePages = getServicePages(locale).filter((service) => service.slug !== 'ai-web-development-newsletter');
+const diagnostic = {
+  en: { title: 'AI Audit & Automation', description: 'Map a business workflow, test where rules or AI help, and decide what to implement.', price: 'Express: €690 excl. VAT', cta: 'Explore the offer', badge: 'AI & automation', step: 'AI · OPERATIONS' },
+  fr: { title: 'Audit IA & automatisation', description: 'Cartographier un processus métier, vérifier où règles et IA sont utiles, puis décider des suites.', price: 'Express : 690 € HT', cta: 'Découvrir l’offre', badge: 'IA & automatisation', step: 'IA · MÉTIER' },
+  es: { title: 'Auditoría de IA y automatización', description: 'Mapear un proceso, comprobar dónde ayudan las reglas o la IA y decidir los siguientes pasos.', price: 'Exprés: 690 € sin IVA', cta: 'Ver la oferta', badge: 'IA y automatización', step: 'IA · PROCESOS' },
+}[locale];
+const catalogue = [
+  { slug: 'diagnostic-ia', title: diagnostic.title, description: diagnostic.description, price: diagnostic.price, cta: diagnostic.cta, badge: diagnostic.badge, step: diagnostic.step, featured: true },
+  ...servicePages.map((service) => ({ slug: service.slug, title: service.title, description: service.meta.description, price: c.servicePrices[service.slug], cta: c.serviceCtaLabels[service.slug] ?? c.learnMore, badge: service.badge, step: c.serviceSteps[service.slug], featured: service.slug === 'mvp-development' })),
+];
 
 const sectionMax = "mx-auto w-full max-w-site px-6 sm:px-8 lg:px-10";
 
@@ -41,7 +50,7 @@ const ladderIcons = [
 ];
 const ladderNodes = c.ladder.nodes
   .filter((node) => node.name.toLowerCase() !== 'newsletter')
-  .map((node, i) => ({ ...node, step: String(i), icon: ladderIcons[i + 1] }));
+  .map((node, i) => ({ ...node, step: String(i + 1).padStart(2, '0'), icon: ladderIcons[i + 1] }));
 ---
 
 <PageLayout
@@ -53,10 +62,10 @@ const ladderNodes = c.ladder.nodes
     name: "Services — fullstackchris.dev",
     url: "https://fullstackchris.dev/services/",
     description: c.jsonLd.description,
-    itemListElement: servicePages.map((s, i) => ({
+    itemListElement: catalogue.map((s, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      url: `https://fullstackchris.dev/services/${s.slug}/`,
+      url: `https://fullstackchris.dev${localePrefix}/${s.slug === 'diagnostic-ia' ? 'diagnostic-ia' : `services/${s.slug}`}/`,
       name: s.title,
     })),
   }}
@@ -79,7 +88,7 @@ const ladderNodes = c.ladder.nodes
     <div class={`${sectionMax} relative z-[3]`} style="padding-top:clamp(5rem,8vh,6.5rem);padding-bottom:clamp(2.5rem,4vh,1rem);">
       <!-- Breadcrumb -->
       <nav class="reveal r1 flex items-center gap-2 font-mono text-xs text-low mb-4">
-        <a href={localePrefix || '/'} class="text-secondary transition-colors hover:text-white">{t('nav.home')}</a>
+        <a href={localePrefix ? `${localePrefix}/` : '/'} class="text-secondary transition-colors hover:text-white">{t('nav.home')}</a>
         <span class="opacity-50">/</span>
         <span class="text-secondary">{c.breadcrumbCurrent}</span>
       </nav>
@@ -141,7 +150,7 @@ const ladderNodes = c.ladder.nodes
       </div>
 
       <!-- Draw-on-scroll ladder -->
-      <div class="ladder" style="max-width:1000px;margin:0 auto;">
+      <div class="ladder" style={`max-width:1000px;margin:0 auto;--ladder-count:${ladderNodes.length}`}>
         <div class="rail"><div class="rail-fill"></div></div>
         <div class="lnodes">
           {ladderNodes.map((node) => (
@@ -164,30 +173,27 @@ const ladderNodes = c.ladder.nodes
   <section class="section">
     <div class={sectionMax}>
       <div class="flex flex-col gap-4 mx-auto" style="max-width:1000px;" data-stagger="90">
-        {servicePages.map((service) => {
-          const isFlagship = service.slug === 'mvp-development';
+        {catalogue.map((service) => {
           return (
             <a
-              class={`svc-row filterable${isFlagship ? ' flagship' : ''}`}
-              href={`${localePrefix}/services/${service.slug}/`}
+              class={`svc-row filterable${service.featured ? ' flagship' : ''}${service.slug === 'diagnostic-ia' ? ' svc-ai' : ''}`}
+              href={`${localePrefix}/${service.slug === 'diagnostic-ia' ? 'diagnostic-ia' : `services/${service.slug}`}/`}
               data-reveal="left"
             >
               <!-- Icon -->
               <div class="svc-ic">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                     set:html={serviceIcons[service.slug] ?? ''} />
+                     set:html={serviceIcons[service.slug] ?? '<rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M10 7h4v10"/>'} />
               </div>
 
               <!-- Meta -->
               <div class="svc-meta">
-                <span class="step">{c.serviceSteps[service.slug]}</span>
+                <span class="step">{service.step}</span>
                 <h3>{service.title}</h3>
-                <p>{service.meta.description}</p>
+                <p>{service.description}</p>
                 <div class="tags">
-                  {service.hero.primaryCta && (
-                    <span class="badge">{service.badge}</span>
-                  )}
-                  {isFlagship && (
+                  <span class="badge">{service.badge}</span>
+                  {service.featured && service.slug !== 'diagnostic-ia' && (
                     <span class="badge badge-accent">
                       <span class="dot"></span>{c.flagship}
                     </span>
@@ -197,9 +203,9 @@ const ladderNodes = c.ladder.nodes
 
               <!-- Price + CTA -->
               <div class="svc-end">
-                <span class="price-tag">{c.servicePrices[service.slug]}</span>
+                <span class="price-tag">{service.price}</span>
                 <span class="go">
-                  {c.serviceCtaLabels[service.slug] ?? c.learnMore}
+                  {service.cta}
                   <span class="ar">→</span>
                 </span>
               </div>

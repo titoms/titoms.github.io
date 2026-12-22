@@ -1,6 +1,6 @@
 ---
 title: "Workflows Claude Code pour les développeurs web"
-metaTitle: "Workflows Claude Code pour développeurs React et Node.js"
+metaTitle: "Claude Code avec React et Node.js : 7 workflows concrets"
 description: "Des workflows Claude Code concrets pour les projets React et Node.js: cadrage du contexte, plan avant le code, débogage plus rapide et qualité durable."
 publishedAt: 2026-07-22
 tags: ["Claude Code", "Développement assisté par IA", "React", "Node.js"]
@@ -17,7 +17,10 @@ faqs:
 comingSoon: false
 language: "fr"
 category: "ai-agents"
+coverImage: "/blog-covers/claude-code-workflows.webp"
 ---
+
+import EditorialDiagram from '../../../components/diagrams/EditorialDiagram.astro';
 
 Claude Code n'est pas seulement un meilleur autocomplete. C'est un outil CLI agentique capable de lire un dépôt, lancer des commandes, modifier plusieurs fichiers et garder un plan sur plusieurs étapes.
 
@@ -65,9 +68,13 @@ C'est particulièrement utile en React et Node.js parce que cela donne un contra
 
 Pour les bugs, la même règle s'applique: reproduire d'abord, corriger ensuite. Une correction sans test de reproduction reste une hypothèse qui a fait disparaître le symptôme.
 
+Dans Agentic Workstation, j’ai relié implémentation, revue indépendante et rapport dans un pipeline réutilisable. Cette organisation m’évite de répéter le contexte et de déclencher chaque étape à la main. Elle ne rend pas les agents infaillibles : j’ai vu des implémentations plausibles laisser des défauts de fiabilité ou d’intégration. Les tests, les permissions et les règles vérifiées par du code restent des garde-fous distincts de la revue produite par une IA. J’explique cette séparation dans [un exemple de workflow métier](/fr/blog/workflow-metier-ia-prototype/).
+
 Si votre équipe veut installer cette discipline dans un projet existant, une session de [coaching projet web](/fr/services/web-project-coaching/) suffit souvent à mettre la première boucle en place.
 
 ## Déboguez systématiquement au lieu de relancer un prompt
+
+<EditorialDiagram kind="pipeline" locale="fr" />
 
 Quand quelque chose casse, ne vous contentez pas de reformuler le symptôme et de demander une autre correction. Donnez une boucle de diagnostic à l'agent:
 
