@@ -1,0 +1,50 @@
+---
+title: "Which business processes should a small company automate with AI?"
+metaTitle: "AI process automation for small businesses: a practical shortlist"
+description: "A practical way to examine repetitive work, separate rules from AI, and account for data, exceptions and human review before building."
+publishedAt: 2026-12-22
+tags: ["AI", "Small business", "Automation", "Business processes"]
+language: en
+category: "ai-agents"
+coverImage: "/blog-covers/process-map.svg"
+---
+
+import EditorialDiagram from '../../../components/diagrams/EditorialDiagram.astro';
+
+Imagine a team copying requests from email into a spreadsheet each week. They correct product names, locate attachments, chase missing information and refer unusual cases to a manager. Calling the whole process “AI automation” hides the useful question: which step needs a rule, which needs interpretation, and which needs a person?
+
+## Observe one workflow from start to finish
+
+Follow a small sample of real cases with the people who handle them. Record the input, tools, decisions, output and exceptions. Measure the volume, handling time and rework on that sample before forecasting any savings.
+
+While building Schedularrr, I returned to a problem I knew from teaching: schools working with external instructors still coordinate schedules through email, spreadsheets, availability confirmations and repeated exchanges. A task list alone does not reveal which constraints are stable enough to become rules.
+
+I encountered something similar in an anonymised rota-management prototype for a team with complex operational constraints. The users had built their own Excel file alongside their existing tool to see their resources more clearly. I do not have a measured business outcome from that prototype. What interested me was *why* the spreadsheet existed, what it let people do and where it broke down.
+
+<EditorialDiagram kind="workflow" locale="en" />
+
+For each step, ask:
+
+1. Is there a repeatable input and an identifiable output?
+2. Are the decision rules explicit and stable?
+3. Are the necessary data available with appropriate permissions?
+4. Can a mistake be detected and corrected before it matters?
+5. How much human checking will still be needed?
+
+High volume alone is not a reason to automate. If every case involves a distinct negotiation and mistakes affect customers, an unsupervised prototype may create more review work than it saves.
+
+## Match the technique to the task
+
+**Rules and integrations.** If reliable form fields determine the next recipient, connect the existing tools. A generative model adds uncertainty without a clear benefit.
+
+**Assisted AI.** Variable emails, documents or transcripts may need classification or a draft summary. Make the output inspectable. In [Keevo, an ongoing content-processing project](/projects/keevo/), the web pipeline separates transcription and structured analysis; inference still uses an API and desktop packaging is unfinished. It illustrates the separation of stages, not proven performance for a customer.
+
+**Human decision.** A refusal, contractual commitment or sensitive exception needs an accountable person. AI can assemble evidence, while the review and correction path remain explicit.
+
+## Rank candidates and test failure cases
+
+For each candidate, estimate frequency, current effort, data quality, exceptions, error impact and integration effort. Include a “simplify first” option: removing duplicate entry may help more than automating it.
+
+Test representative examples, including missing documents and rejected cases. Agree on a correct result, review effort and stop condition before testing. The [NIST AI Risk Management Framework](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) offers a useful structure for mapping, measuring and managing risk.
+
+An [AI audit and automation diagnostic](/diagnostic-ia/) can turn this shortlist into a roadmap. If the main gap is team capability, consider [AI training for developers](/formations/ia-developpeurs/). The next article shows [how to scope a workflow prototype](/blog/workflow-metier-ia-prototype/).

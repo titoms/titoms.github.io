@@ -1,0 +1,50 @@
+---
+title: "¿Qué procesos merece la pena automatizar con IA en una pyme?"
+metaTitle: "Automatización con IA en pymes: cómo priorizar procesos"
+description: "Una guía para observar tareas repetitivas, distinguir reglas e IA y valorar datos, excepciones y revisión humana antes de desarrollar."
+publishedAt: 2026-12-22
+tags: ["IA", "Pymes", "Automatización", "Procesos de negocio"]
+language: es
+category: "ai-agents"
+coverImage: "/blog-covers/process-map.svg"
+---
+
+import EditorialDiagram from '../../../components/diagrams/EditorialDiagram.astro';
+
+Un equipo copia cada semana solicitudes del correo a una hoja de cálculo. Corrige nombres de productos, busca adjuntos, reclama datos que faltan y deriva los casos especiales. Llamar a todo eso «automatización con IA» oculta la pregunta útil: ¿qué pasos requieren reglas, cuáles interpretación y cuáles una persona?
+
+## Observar un flujo completo
+
+Seguid varios expedientes reales con quienes los gestionan. Anotad entradas, herramientas, decisiones, salidas y excepciones. Medid el volumen, el tiempo y las correcciones en esa muestra antes de prometer ahorros.
+
+Al trabajar en Schedularrr volví a encontrar un problema que conocía como formador: los centros que recurren a docentes externos siguen organizando horarios mediante correos, hojas de cálculo, confirmaciones de disponibilidad y múltiples intercambios. Una lista de tareas no basta para descubrir qué restricciones pueden convertirse en reglas estables.
+
+Vi algo parecido en un prototipo anonimizado de gestión de turnos para un equipo con restricciones operativas complejas. Los usuarios habían creado su propio Excel para complementar la herramienta existente y visualizar mejor los recursos. No dispongo de un resultado empresarial medido de ese prototipo. Antes de proponer una automatización, intento entender por qué existe esa hoja, qué permite hacer y dónde falla.
+
+<EditorialDiagram kind="workflow" locale="es" />
+
+Para cada paso, preguntad:
+
+1. ¿Se repite con una entrada y una salida identificables?
+2. ¿Las reglas de decisión son explícitas y estables?
+3. ¿Están disponibles los datos y permisos necesarios?
+4. ¿Puede detectarse y corregirse un error antes de que tenga consecuencias?
+5. ¿Cuánto trabajo de revisión humana seguirá haciendo falta?
+
+El volumen no lo decide todo. Si cada caso exige una negociación distinta y un error afecta a un cliente, un prototipo sin supervisión puede aumentar el trabajo.
+
+## Elegir la técnica adecuada
+
+**Reglas e integraciones.** Si los campos de un formulario fiable determinan el destinatario, conectad las herramientas existentes. Un modelo generativo añadiría incertidumbre sin ventaja clara.
+
+**IA asistida.** Correos libres, documentos variables o transcripciones pueden clasificarse o resumirse para preparar una decisión. La salida debe poder revisarse. En [Keevo, un proyecto de tratamiento de contenidos en curso](/es/projects/keevo/), el flujo web separa transcripción y análisis estructurado; la inferencia aún utiliza una API y queda trabajo de empaquetado para escritorio. Es un ejemplo de etapas separadas, no un rendimiento demostrado para un cliente.
+
+**Decisión humana.** Un rechazo, un compromiso contractual o una excepción delicada necesitan un responsable. La IA puede organizar la información, con revisión y corrección previstas desde el principio.
+
+## Priorizar y probar los fallos
+
+Estimad para cada tarea frecuencia, esfuerzo actual, calidad de datos, excepciones, impacto de un error e integración. Añadid la opción «simplificar primero»: eliminar una doble entrada puede valer más que automatizarla.
+
+Probad ejemplos representativos, incluidos documentos incompletos y casos rechazados. Definid qué resultado es correcto, cuánto cuesta revisarlo y cuándo parar. El [marco de gestión de riesgos de IA del NIST](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) ayuda a ordenar la identificación, medición y gestión del riesgo.
+
+Una [auditoría de IA y automatización](/es/diagnostic-ia/) puede convertir ese análisis en una hoja de ruta. Si falta autonomía técnica, consultad la [formación IA para desarrolladores](/es/formations/ia-developpeurs/). El siguiente artículo explica [cómo delimitar un prototipo de flujo](/es/blog/workflow-metier-ia-prototype/).

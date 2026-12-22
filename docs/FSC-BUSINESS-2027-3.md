@@ -36,6 +36,6 @@ Le connecteur animé passe de `flow-pulse` à `none` quand `prefers-reduced-moti
 
 ## Validation humaine restante
 
-- Confirmer l'intitulé de l'offre et le tarif express indicatif de 690 € HT, ainsi que le périmètre et les livrables commerciaux.
+- L'intitulé de l'offre, le tarif express de 690 € HT, le périmètre et les livrables ont été validés par le propriétaire le 22 décembre 2026.
 - Valider le texte FR et la formulation des exemples avant adaptation des trois nouveaux articles en EN/ES.
 - Confirmer la configuration Turnstile et le comportement du formulaire sur l'environnement Cloudflare réel avant toute publication.

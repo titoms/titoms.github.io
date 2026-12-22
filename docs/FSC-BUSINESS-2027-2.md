@@ -5,7 +5,7 @@
 ## Changements
 
 - Espace réservé sous le header fixe dans `PageLayout` ; espacement du hero partagé ajusté. Diagnostic IA retiré des deux menus et ajouté comme carte au catalogue Services FR/EN/ES.
-- Pages de diagnostic FR (URL conservée), EN et ES sur un composant commun. Quatre parcours distincts : express, audit approfondi, implémentation et formation. Le prix **690 € HT** est affiché comme **hypothèse**, pour un seul processus, 60 min de cadrage, examen d’exemples anonymisés et 45 min de restitution ; sans accès aux systèmes ni prototype.
+- Pages de diagnostic FR (URL conservée), EN et ES sur un composant commun. Quatre parcours distincts : express, audit approfondi, implémentation et formation. Le propriétaire a validé **690 € HT** pour un seul processus, 60 min de cadrage, examen d’exemples anonymisés et 45 min de restitution ; sans accès aux systèmes ni prototype.
 - Schéma avant/après réutilisable avec règles, étape IA, validation, exceptions et export. Animation légère, désactivée avec `prefers-reduced-motion` ; présentation explicitement illustrative.
 - Blog : couvertures SVG légères par catégorie, ratio 16:9 et dimensions fixées, titres et cartes harmonisés, filtres préservés. Texte du hero FR clarifié.
 - SEO : titres/descriptions ciblés sur les pages indiquées par la baseline Search Console ; aucune URL modifiée ni volume de recherche inventé. Les trois articles FR et Claude Code Workflows FR intègrent les expériences transmises par le propriétaire. Le schéma pédagogique du pipeline sépare agent, contrôles déterministes et validation humaine.

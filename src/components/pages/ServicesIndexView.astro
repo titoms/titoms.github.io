@@ -12,9 +12,9 @@ const localePrefix = locale === 'en' ? '' : `/${locale}`;
 const bookCallUrl = getLocalizedPath(BOOK_CALL_URL, locale);
 const servicePages = getServicePages(locale).filter((service) => service.slug !== 'ai-web-development-newsletter');
 const diagnostic = {
-  en: { title: 'AI Audit & Automation', description: 'Map a business workflow, test where rules or AI help, and decide what to implement.', price: 'Express: €690 excl. VAT · indicative', cta: 'Explore the offer', badge: 'AI & automation', step: 'AI · OPERATIONS' },
-  fr: { title: 'Audit IA & automatisation', description: 'Cartographier un processus métier, vérifier où règles et IA sont utiles, puis décider des suites.', price: 'Express : 690 € HT · indicatif', cta: 'Découvrir l’offre', badge: 'IA & automatisation', step: 'IA · MÉTIER' },
-  es: { title: 'Auditoría de IA y automatización', description: 'Mapear un proceso, comprobar dónde ayudan las reglas o la IA y decidir los siguientes pasos.', price: 'Exprés: 690 € sin IVA · orientativo', cta: 'Ver la oferta', badge: 'IA y automatización', step: 'IA · PROCESOS' },
+  en: { title: 'AI Audit & Automation', description: 'Map a business workflow, test where rules or AI help, and decide what to implement.', price: 'Express: €690 excl. VAT', cta: 'Explore the offer', badge: 'AI & automation', step: 'AI · OPERATIONS' },
+  fr: { title: 'Audit IA & automatisation', description: 'Cartographier un processus métier, vérifier où règles et IA sont utiles, puis décider des suites.', price: 'Express : 690 € HT', cta: 'Découvrir l’offre', badge: 'IA & automatisation', step: 'IA · MÉTIER' },
+  es: { title: 'Auditoría de IA y automatización', description: 'Mapear un proceso, comprobar dónde ayudan las reglas o la IA y decidir los siguientes pasos.', price: 'Exprés: 690 € sin IVA', cta: 'Ver la oferta', badge: 'IA y automatización', step: 'IA · PROCESOS' },
 }[locale];
 const catalogue = [
   { slug: 'diagnostic-ia', title: diagnostic.title, description: diagnostic.description, price: diagnostic.price, cta: diagnostic.cta, badge: diagnostic.badge, step: diagnostic.step, featured: true },

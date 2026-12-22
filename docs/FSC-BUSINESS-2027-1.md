@@ -25,17 +25,17 @@
 
 ## Priorités
 
-**P0 avant publication** — valider offre, prix, faits projet, configuration `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAIL` et livraison réelle d’un email test ; relire les trois articles ; contrôler la confidentialité du formulaire et la protection anti spam. Vérifier les liens et la navigation mobile. Aucune publication automatique.
+**P0 avant publication** — offre, prix express et textes FR validés le 22 décembre 2026 ; vérifier les faits projet, la configuration `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAIL` et la livraison réelle d’un email test ; contrôler la confidentialité du formulaire et la protection anti spam. Vérifier les liens et la navigation mobile. Aucune publication automatique.
 
 **P1 dans le premier mois** — ajouter un lien contextuel depuis la formation IA et les pages services FR ; connecter la mesure des soumissions confirmées à un outil disponible ; importer les exports GSC et Web Analytics ; revoir les pages d’entrée à forte intention.
 
 **P2 après signal** — publier les traductions utiles, optimiser les pages selon requêtes et conversions réelles, produire des supports pédagogiques courts.
 
-## Offre proposée et hypothèses de prix
+## Offre et prix
 
-Les prix suivants sont des **hypothèses de travail internes**, pas des prix publiés ni des engagements. À rapprocher des tarifs existants, du volume d’entretiens, des déplacements et des contraintes de données.
+Le propriétaire a validé le diagnostic express à **690 € HT**, son périmètre et ses livrables le 22 décembre 2026. Les autres prestations restent sur devis ; leurs montants éventuels dans le tableau ci-dessous demeurent des estimations internes.
 
-| Prestation | Périmètre indicatif | Livrable | Hypothèse HT |
+| Prestation | Périmètre | Livrable | Prix HT / estimation interne |
 | --- | --- | --- | --- |
 | Diagnostic IA | 1 processus, 2 à 4 entretiens, échantillon de dossiers, analyse des risques et restitution ; 2 à 3 jours de travail | Carte du processus, 3 à 5 pistes classées, prérequis, feuille de route | 1 500 à 2 400 € |
 | Implémentation pilote | 1 cas retenu, données autorisées, prototype et tests, 5 à 10 jours selon intégrations | Prototype démontrable, journal d’essais, documentation, décision de suite | 3 500 à 8 000 € sur devis |
@@ -110,4 +110,4 @@ Les quatre couvertures SVG sont des visuels éditoriaux légers par catégorie ;
 
 Références : [validation Turnstile](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [binding Rate Limiting Workers](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/), [limites WAF par forfait](https://developers.cloudflare.com/waf/rate-limiting-rules/).
 
-**Décisions commerciales ouvertes** : valider le diagnostic express à **690 € HT**, son périmètre (un processus, 60 min de cadrage, exemples anonymisés, 45 min de restitution), son territoire et les éventuels frais ; confirmer les prix et engagements de l’audit approfondi, de l’implémentation et de la formation. L’express ne comprend ni accès aux systèmes ni prototype.
+**Décisions commerciales ouvertes** : définir, au cas par cas, le territoire, les déplacements et les éventuels frais ; chiffrer l’audit approfondi, l’implémentation et la formation sur devis. L’express validé comprend un processus, 60 min de cadrage, l’examen d’exemples anonymisés et 45 min de restitution ; aucun accès aux systèmes ni prototype.

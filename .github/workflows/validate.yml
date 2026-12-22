@@ -37,3 +37,5 @@ jobs:
 
       - name: Build
         run: pnpm run build
+        env:
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}

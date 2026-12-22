@@ -1,0 +1,42 @@
+---
+title: "Automatizar un flujo de trabajo con IA: del problema al prototipo comprobable"
+metaTitle: "Prototipo de flujo con IA: alcance, controles y revisión"
+description: "Cómo delimitar y probar un flujo asistido por IA con reglas verificables, tratamiento de errores y validación humana."
+publishedAt: 2026-12-22
+tags: ["IA", "Flujos de trabajo", "Prototipos", "Automatización"]
+language: es
+category: "ai-agents"
+coverImage: "/blog-covers/workflow-prototype.svg"
+---
+
+import EditorialDiagram from '../../../components/diagrams/EditorialDiagram.astro';
+
+Imaginemos un equipo que recibe informes de visita en formatos distintos. Copia datos a una ficha de seguimiento, identifica acciones y solicita aprobación. Un prototipo debería responder a una pregunta limitada: ¿puede facilitarse una etapa sin trasladar todo el esfuerzo a una revisión interminable?
+
+## Definir primero los límites
+
+Especificad qué recibe y produce el sistema, y qué no puede hacer. En este caso acepta un documento autorizado y propone una ficha estructurada con la fuente de cada dato. Marca lo incierto o ausente. No aprueba la ficha, no escribe al cliente y no inventa información.
+
+Reunid una muestra pequeña y representativa: casos sencillos, jerga profesional, documentos de mala calidad, adjuntos ausentes y contradicciones. Anonimizad los datos antes de enviarlos a un servicio externo. Si no pueden salir del entorno actual, la arquitectura se decide antes que el modelo.
+
+## Construir un recorrido completo
+
+<EditorialDiagram kind="controls" locale="es" />
+
+La primera versión debe cubrir recepción, extracción con referencia a la fuente, propuesta de ficha, corrección humana y exportación *después* de aprobar. El código convencional comprueba reglas estables, como un identificador obligatorio o el formato de una fecha. La IA trabaja sobre lenguaje variable.
+
+Esta separación aparece también en [Keevo](/es/projects/keevo/): su aplicación web separa extracción, transcripción, análisis y exportación. Keevo sigue en desarrollo. Es un ejemplo de arquitectura, no un resultado obtenido para un cliente.
+
+En mi entorno de desarrollo Agentic Workstation he estructurado otro flujo: implementación, revisión independiente e informe. Antes repetía instrucciones, trasladaba el contexto y activaba las siguientes etapas a mano. Herramientas y reglas reutilizables se encargan ahora de esas transiciones. Aun así, un agente puede entregar algo convincente en pantalla y dejar problemas de integración o mantenimiento.
+
+Por eso distingo las tareas que requieren criterio de las que admiten controles deterministas: pruebas, permisos, archivos esperados, reglas de negocio y aprobación humana. El diagrama explica el método; no representa una tasa de éxito medida.
+
+![Esquema didáctico: objetivos y reglas, agente IA, pruebas deterministas y corrección si falla, revisión independiente y validación humana.](/blog-diagrams/pipeline-controle-ia.svg)
+
+## Probar fallos antes de ponerlo en marcha
+
+Comparad las propuestas con fichas corregidas por el equipo. Anotad campos erróneos u omitidos, tiempo de revisión y casos que vuelven al tratamiento manual. Probad duplicados, cortes de red, documentos ilegibles y cambios de formato. Limitad los registros a lo necesario y designad a alguien que pueda detener el flujo.
+
+Una demostración con tres documentos limpios prueba la interfaz, no las excepciones habituales. Enviar automáticamente un mensaje externo porque el modelo cree haber entendido el documento también es arriesgado: un destinatario o interpretación equivocados pueden ser difíciles de corregir.
+
+El [marco de gestión de riesgos de IA del NIST](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) recomienda medir y recoger opiniones de forma continua. Decidid con el equipo si seguir, corregir o parar. La [guía para elegir procesos](/es/blog/identifier-processus-automatisables-ia-pme/) ayuda a escoger el primer caso; una [auditoría de IA](/es/diagnostic-ia/) puede definir la hoja de ruta, y la [formación técnica](/es/formations/ia-developpeurs/) ayuda a mantener el flujo.

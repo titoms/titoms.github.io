@@ -1,6 +1,44 @@
 # Cloudflare Workers Static Assets Deployment
 
-This site is an Astro static build served by a Cloudflare Worker with Static Assets. The Worker also owns API routes such as `/api/health` and `/api/newsletter/subscribe`.
+The target architecture is an Astro static build served by a Cloudflare Worker with Static Assets. The Worker owns `/api/*`, including `/api/health`, `/api/newsletter/subscribe` and `/api/contact/diagnostic`. This document describes the target and preproduction checks; it does not mean the production domain already uses that Worker.
+
+## Routing verified on 22 December 2026
+
+| Host / path | Current observation | Target after manual cutover |
+| --- | --- | --- |
+| `titoms.github.io/*` | GitHub Pages static site; `/api/health` returns 404 | Static fallback only; no Worker API |
+| `fullstackchris.dev/` | Cloudflare-proxied page, HTTP 200 | Worker Static Assets |
+| `fullstackchris.dev/api/health` | HTTP 404 | Worker returns `{ "ok": true, "service": "fullstackchris-api" }` |
+| Documented `*.workers.dev/api/health` URL | HTTP 404 | Confirm the actual preview hostname and deployment before using it |
+
+GitHub Pages reports `cname: null` via its API. Cloudflare response headers alone do not identify the upstream for `fullstackchris.dev`; the 404 on `/api/health` establishes that the expected Worker API is not active there. The GitHub Actions Pages workflow deploys on a push to `main` or manual dispatch. The PR validation workflow only tests and builds. Neither a branch push nor this Draft PR deploys the Worker. `wrangler.jsonc` sends `/api/*` to `src/worker.ts` first, then uses `env.ASSETS.fetch` for other paths. GitHub Pages cannot serve that API; the diagnostic form uses a same-origin `/api/contact/diagnostic` request and will work only on a host routed to the configured Worker.
+
+## Diagnostic form build and runtime configuration
+
+`PUBLIC_TURNSTILE_SITE_KEY` is a public **build-time** value. Set it in the Cloudflare build environment for every build that includes the diagnostic page. GitHub Actions reads the repository variable `PUBLIC_TURNSTILE_SITE_KEY` in both `validate.yml` and `static.yml`; the variable was absent at the time of this review. A missing value leaves the form disabled. Do not put the private key in a `PUBLIC_` variable. The Turnstile widget must allow the exact hostname used for each test, including the preview hostname; use a separate test widget if needed.
+
+Set these **runtime** Worker values in the intended environment, without committing their values:
+
+| Name | Type | Use |
+| --- | --- | --- |
+| `TURNSTILE_SECRET_KEY` | Secret | Server-side Siteverify; response hostname must match the request hostname |
+| `RESEND_API_KEY` | Secret | Send the diagnostic email via Resend |
+| `EMAIL_FROM` | Variable | Sender on a domain verified in Resend |
+| `ADMIN_EMAIL` | Variable or secret | Destination for requests |
+| `CONTACT_RATE_LIMITER` | Wrangler binding | Five requests per 60 seconds per IP, as declared in `wrangler.jsonc` |
+
+The Worker currently lists only the Beehiiv secrets. `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY` were **not** present in `wrangler secret list` on 22 December 2026. Runtime `EMAIL_FROM`, `ADMIN_EMAIL`, Cloudflare build variables, the Turnstile widget's hostname list and Resend domain verification could not be confirmed through the read-only checks. Configure and verify them in the target Cloudflare/Resend dashboards before testing the form. Never paste key values into PR comments or test logs.
+
+The contact route rejects missing configuration, invalid or expired Turnstile tokens, hostname mismatch and rate-limit failures. `EMAIL_FROM` is required; the contact form will return 503 if it is absent. `src/server/lib/mailer.ts` sends to `https://api.resend.com/emails` only after successful verification. The page's CSP allows the Turnstile script/frame and the form sends to its own origin.
+
+## Preproduction checklist (manual; no production DNS change)
+
+1. Confirm the intended Cloudflare Worker/environment and actual preview URL. Inspect that the latest build includes `dist/diagnostic-ia/index.html` and the public site key. Keep production DNS unchanged.
+2. Add the public site key to the Cloudflare **build** environment and GitHub Actions repository variable if the Pages build must render the widget. Add the matching private key as a Worker secret in the preview environment. Confirm the widget permits the preview hostname.
+3. Configure `RESEND_API_KEY`, `EMAIL_FROM` and `ADMIN_EMAIL` for preview. Verify the sender domain in Resend; use an authorised test recipient. Confirm `CONTACT_RATE_LIMITER` is bound. Do not reuse production credentials unless intended.
+4. On the preview URL, request `/api/health` and expect HTTP 200 with the JSON shown below. Request `/fr/diagnostic-ia/`, `/diagnostic-ia/` and `/es/diagnostic-ia/`; confirm the widget loads without CSP errors.
+5. Submit an authorised test request. Confirm one email arrives at `ADMIN_EMAIL` with the expected sender and no sensitive information in logs. Try a missing, invalid and expired token, a mismatched hostname, a Siteverify network failure and more than five requests per minute; verify the documented 400/403/502/429 responses and no email on failure. Use isolated test credentials and data.
+6. Check static pages, assets, canonical/hreflang, sitemap, newsletter, redirects and API responses on preview. Only after human review and a separate go-live decision should the domain be routed to the Worker. Do not run `cf:deploy` or change DNS as part of this PR.
 
 Do not deploy from this document until the Cloudflare temporary URL has been tested. Keep GitHub Pages active during the migration.
 

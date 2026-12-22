@@ -1,0 +1,42 @@
+---
+title: "Automating a business workflow with AI: from problem to testable prototype"
+metaTitle: "AI workflow prototype: scope, checks and human review"
+description: "Build a narrow AI-assisted workflow prototype with explicit inputs, deterministic checks, failure handling and human approval."
+publishedAt: 2026-12-22
+tags: ["AI", "Workflow", "Prototype", "Automation"]
+language: en
+category: "ai-agents"
+coverImage: "/blog-covers/workflow-prototype.svg"
+---
+
+import EditorialDiagram from '../../../components/diagrams/EditorialDiagram.astro';
+
+Consider a fictional team receiving visit reports in several formats. Staff copy details into a follow-up record, identify actions and ask for approval. A prototype should answer a narrow question: can one step be made easier without turning the entire process into endless checking?
+
+## Set the boundaries first
+
+Specify what the system receives, produces and must never do. Here it accepts an authorised document and proposes a structured record with a source for each field. It flags missing or uncertain information. It does not approve the record, contact a customer or invent absent facts.
+
+Collect a small, representative set: straightforward cases, domain jargon, poor scans, missing attachments and contradictions. Anonymise material before sending it to an external service. If data cannot leave the current environment, that constraint determines the architecture before the model choice.
+
+## Build one complete path
+
+<EditorialDiagram kind="controls" locale="en" />
+
+The first slice should cover intake, extraction with source references, a draft record, human correction and export *after* approval. Ordinary code checks stable rules such as a required identifier or date format. AI handles variable language.
+
+This separation also appears in [Keevo](/projects/keevo/): its existing web application separates extraction, transcription, analysis and export. Keevo remains in development. It is an architecture example, not a customer result.
+
+In my Agentic Workstation development environment, I gradually built another pipeline: implementation, independent review and a report. I previously had to repeat instructions, pass context by hand and trigger later stages myself. Reusable tools and rules now handle those transitions. But an agent can still produce something convincing on screen while leaving integration or maintenance problems.
+
+I therefore separate work that needs judgement from work that can be checked deterministically: tests, permissions, expected files, business rules and human approval. The diagram describes that method, not a measured success rate.
+
+![Teaching diagram: goals and rules lead to an AI agent, deterministic tests and correction on failure, then independent review and human approval.](/blog-diagrams/pipeline-controle-ia.svg)
+
+## Test failures before rollout
+
+Compare proposals with records corrected by the team. Track wrong or missing fields, review time and cases returned to manual handling. Try duplicates, a network outage, an unreadable document and a new format. Keep logs limited to necessary information, with someone able to stop the flow.
+
+A demo on three clean documents proves the interface can work; it does not cover routine exceptions. Automatically sending an external message when a model believes it understood the document is also risky: a wrong recipient or interpretation may be hard to undo.
+
+The [NIST AI Risk Management Framework](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) calls for ongoing measurement and feedback. Agree with the team whether to continue, revise or stop. Start with the [process selection guide](/blog/identifier-processus-automatisables-ia-pme/); an [AI audit](/diagnostic-ia/) can scope the roadmap, and [developer training](/formations/ia-developpeurs/) can help the team maintain the workflow.

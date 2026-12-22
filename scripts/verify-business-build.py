@@ -10,8 +10,14 @@ FOCUSED = [
     '/services/', '/fr/services/', '/es/services/',
     '/blog/', '/fr/blog/', '/es/blog/',
     '/fr/blog/identifier-processus-automatisables-ia-pme/',
+    '/blog/identifier-processus-automatisables-ia-pme/',
+    '/es/blog/identifier-processus-automatisables-ia-pme/',
     '/fr/blog/workflow-metier-ia-prototype/',
+    '/blog/workflow-metier-ia-prototype/',
+    '/es/blog/workflow-metier-ia-prototype/',
     '/fr/blog/formation-ia-automatisation-developpement-sur-mesure/',
+    '/blog/formation-ia-automatisation-developpement-sur-mesure/',
+    '/es/blog/formation-ia-automatisation-developpement-sur-mesure/',
     '/fr/blog/claude-code-workflows/', '/blog/claude-code-workflows/',
     '/es/blog/claude-code-workflows/',
 ]
@@ -38,6 +44,10 @@ for path in FOCUSED:
     doc=Links(); doc.feed(file.read_text(encoding='utf-8'))
     expected='https://fullstackchris.dev'+path
     if doc.canonicals != [expected]: errors.append(f'canonical: {path} {doc.canonicals}')
+    if '/blog/' in path and any(slug in path for slug in ('identifier-processus-automatisables-ia-pme', 'workflow-metier-ia-prototype', 'formation-ia-automatisation-developpement-sur-mesure')):
+        expected_alternates={lang: 'https://fullstackchris.dev'+prefix+'/blog/'+path.rstrip('/').split('/')[-1]+'/' for lang,prefix in (('en',''),('fr','/fr'),('es','/es'))}
+        if dict(doc.alternates).get('x-default') != expected_alternates['en'] or any(dict(doc.alternates).get(lang) != url for lang,url in expected_alternates.items()):
+            errors.append(f'hreflang triad: {path} {doc.alternates}')
     for lang,url in doc.alternates:
         if lang == 'x-default': continue
         if not url or not html_path(urlparse(url).path).exists(): errors.append(f'hreflang: {path} {lang} {url}')

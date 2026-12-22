@@ -4,7 +4,7 @@ import worker from '../src/worker.ts';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = originalFetch; });
-const env = { ASSETS: { fetch: async () => new Response('asset') }, RESEND_API_KEY: 'test-key', ADMIN_EMAIL: 'owner@example.test', TURNSTILE_SECRET_KEY: 'test-secret', CONTACT_RATE_LIMITER: { limit: async () => ({ success: true }) } };
+const env = { ASSETS: { fetch: async () => new Response('asset') }, RESEND_API_KEY: 'test-key', EMAIL_FROM: 'Site <verified@example.test>', ADMIN_EMAIL: 'owner@example.test', TURNSTILE_SECRET_KEY: 'test-secret', CONTACT_RATE_LIMITER: { limit: async () => ({ success: true }) } };
 const url = 'https://fullstackchris.dev/api/contact/diagnostic';
 const payload = { name: 'Alice', email: 'alice@example.test', company: 'PME', need: 'Express', message: 'Nous traitons chaque semaine des demandes manuelles.', turnstileToken: 'test-token' };
 const post = (body, headers = {}) => new Request(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://fullstackchris.dev', ...headers }, body: JSON.stringify(body) });
@@ -31,6 +31,7 @@ test('diagnostic contact sends escaped email once and reports success', async ()
 test('diagnostic contact fails closed when email is not configured', async () => {
   const response = await worker.fetch(post(payload), { ASSETS: env.ASSETS });
   assert.equal(response.status, 503);
+  assert.equal((await worker.fetch(post(payload), { ...env, EMAIL_FROM: undefined })).status, 503);
 });
 
 test('diagnostic contact rejects missing, invalid and expired challenge tokens', async () => {

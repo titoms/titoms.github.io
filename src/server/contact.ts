@@ -29,7 +29,7 @@ export async function handleContactRequest(request: Request, env: Env): Promise<
   if (!name || !company || !need || message.length < 20 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return respond(400, 'Complétez les champs requis et décrivez votre besoin en 20 caractères minimum.');
   }
-  if (!env.ADMIN_EMAIL || !env.RESEND_API_KEY) return respond(503, 'Le formulaire est temporairement indisponible.');
+  if (!env.ADMIN_EMAIL || !env.RESEND_API_KEY || !env.EMAIL_FROM) return respond(503, 'Le formulaire est temporairement indisponible.');
   if (!env.TURNSTILE_SECRET_KEY || !env.CONTACT_RATE_LIMITER) return respond(503, 'Le formulaire est temporairement indisponible.');
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   try {
