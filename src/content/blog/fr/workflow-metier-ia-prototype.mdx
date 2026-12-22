@@ -6,7 +6,10 @@ publishedAt: 2026-12-22
 tags: ["IA", "Workflow", "Prototype", "Automatisation"]
 language: fr
 category: "ai-agents"
+coverImage: "/blog-covers/workflow-prototype.svg"
 ---
+
+import EditorialDiagram from '../../../components/diagrams/EditorialDiagram.astro';
 
 Prenons un cas fictif : une équipe reçoit des comptes rendus de visite en formats différents et doit produire une fiche de suivi. Elle copie les informations, cherche les actions à mener, puis demande une validation. L’objectif du prototype n’est pas de « traiter tous les comptes rendus ». Il est de vérifier si une étape précise peut être accélérée sans déplacer le travail vers une relecture interminable.
 
@@ -19,6 +22,8 @@ Rassemblez un petit jeu de documents représentatif : cas simple, jargon métier
 ## Construire une tranche complète
 
 Un prototype utile va de l’entrée à la validation :
+
+<EditorialDiagram kind="controls" locale="fr" />
 
 1. dépôt ou récupération d’un document ;
 2. extraction des données et conservation de la source ;

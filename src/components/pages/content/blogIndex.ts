@@ -24,7 +24,7 @@ export type BlogCategory = 'ai-agents' | 'web-development' | 'projects-case-stud
 export const blogIndex: Record<'en' | 'fr' | 'es', BlogIndexContent> = {
   en: {
     meta: {
-      title: 'Blog - fullstackchris.dev',
+      title: 'AI and Web Development Blog | fullstackchris.dev',
       description: 'Practical articles on AI-assisted web development, MVP roadmap, React, Node.js, TypeScript and Claude Code workflows — for founders, freelancers and developers building real products.',
     },
     jsonLd: { name: 'fullstackchris.dev Blog', description: 'Practical articles on AI-assisted web development, MVP building, React, Node.js and TypeScript.' },
@@ -52,8 +52,8 @@ export const blogIndex: Record<'en' | 'fr' | 'es', BlogIndexContent> = {
   },
   fr: {
     meta: {
-      title: 'Blog - fullstackchris.dev',
-      description: 'Articles pratiques sur le développement web assisté par IA, la feuille de route MVP, React, Node.js, TypeScript et les workflows Claude Code — pour fondateurs, freelances et développeurs qui construisent de vrais produits.',
+      title: 'Blog IA appliquée et développement web | fullstackchris.dev',
+      description: 'Méthodes concrètes sur les processus métier, l’automatisation, les agents IA, React, Node.js et la formation des équipes.',
     },
     jsonLd: { name: 'Blog fullstackchris.dev', description: 'Articles pratiques sur le développement web assisté par IA, la construction de MVP, React, Node.js et TypeScript.' },
     eyebrow: 'Blog',
@@ -80,7 +80,7 @@ export const blogIndex: Record<'en' | 'fr' | 'es', BlogIndexContent> = {
   },
   es: {
     meta: {
-      title: 'Blog - fullstackchris.dev',
+      title: 'Blog de IA aplicada y desarrollo web | fullstackchris.dev',
       description: 'Artículos prácticos sobre desarrollo web asistido por IA, hoja de ruta de MVP, React, Node.js, TypeScript y flujos de trabajo con Claude Code — para fundadores, freelancers y desarrolladores que construyen productos reales.',
     },
     jsonLd: { name: 'Blog de fullstackchris.dev', description: 'Artículos prácticos sobre desarrollo web asistido por IA, construcción de MVP, React, Node.js y TypeScript.' },

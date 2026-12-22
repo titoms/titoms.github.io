@@ -17,7 +17,10 @@ faqs:
 comingSoon: false
 language: "fr"
 category: "ai-agents"
+coverImage: "/blog-covers/claude-workflows.svg"
 ---
+
+import EditorialDiagram from '../../../components/diagrams/EditorialDiagram.astro';
 
 Claude Code n'est pas seulement un meilleur autocomplete. C'est un outil CLI agentique capable de lire un dépôt, lancer des commandes, modifier plusieurs fichiers et garder un plan sur plusieurs étapes.
 
@@ -70,6 +73,8 @@ Dans Agentic Workstation, j’ai relié implémentation, revue indépendante et 
 Si votre équipe veut installer cette discipline dans un projet existant, une session de [coaching projet web](/fr/services/web-project-coaching/) suffit souvent à mettre la première boucle en place.
 
 ## Déboguez systématiquement au lieu de relancer un prompt
+
+<EditorialDiagram kind="pipeline" locale="fr" />
 
 Quand quelque chose casse, ne vous contentez pas de reformuler le symptôme et de demander une autre correction. Donnez une boucle de diagnostic à l'agent:
 

@@ -1,22 +1,43 @@
 ---
-interface Props { locale: 'fr' | 'en' | 'es' }
-const { locale } = Astro.props;
-const content = {
-  fr: { before: 'Avant : traitement manuel', after: 'Après : proposition assistée', first: ['Document reçu', 'Copie et tri', 'Décision humaine'], second: ['Document reçu', 'Règles', 'Étape IA', 'Validation humaine', 'Export contrôlé'], exception: 'Exception → revue humaine', note: 'Schéma illustratif, pas un résultat client.' },
-  en: { before: 'Before: manual handling', after: 'After: assisted proposal', first: ['Document received', 'Copy and sort', 'Human decision'], second: ['Document received', 'Rules', 'AI step', 'Human review', 'Controlled export'], exception: 'Exception → human review', note: 'Illustrative workflow, not a client result.' },
-  es: { before: 'Antes: gestión manual', after: 'Después: propuesta asistida', first: ['Documento recibido', 'Copiar y clasificar', 'Decisión humana'], second: ['Documento recibido', 'Reglas', 'Etapa IA', 'Validación humana', 'Exportación controlada'], exception: 'Excepción → revisión humana', note: 'Flujo ilustrativo, no es un resultado de cliente.' },
-};
-const item = content[locale];
+interface Props { locale: 'fr' | 'en' | 'es'; compact?: boolean }
+const { locale, compact = false } = Astro.props;
+const t = {
+  fr: { title: 'Du document à une décision vérifiable', before: 'Avant', after: 'Avec assistance', input: 'Document reçu', manual: 'Copie, tri et relances', decision: 'Décision humaine', rules: 'Règles métier', ai: 'Extraction IA', check: 'Contrôle des champs', review: 'Validation humaine', output: 'Export contrôlé', exception: 'Écart ou donnée manquante', fallback: 'Revue manuelle', legendRules: 'Règles déterministes', legendAi: 'Traitement IA', legendHuman: 'Contrôle humain', note: 'Exemple de principe, sans résultat client.' },
+  en: { title: 'From document to verifiable decision', before: 'Before', after: 'With assistance', input: 'Document received', manual: 'Copy, sort and follow up', decision: 'Human decision', rules: 'Business rules', ai: 'AI extraction', check: 'Field checks', review: 'Human review', output: 'Controlled export', exception: 'Mismatch or missing data', fallback: 'Manual review', legendRules: 'Deterministic rules', legendAi: 'AI processing', legendHuman: 'Human control', note: 'Illustrative example, not a client result.' },
+  es: { title: 'Del documento a una decisión verificable', before: 'Antes', after: 'Con asistencia', input: 'Documento recibido', manual: 'Copiar, clasificar y reclamar', decision: 'Decisión humana', rules: 'Reglas de negocio', ai: 'Extracción con IA', check: 'Control de campos', review: 'Validación humana', output: 'Exportación controlada', exception: 'Error o dato ausente', fallback: 'Revisión manual', legendRules: 'Reglas deterministas', legendAi: 'Tratamiento con IA', legendHuman: 'Control humano', note: 'Ejemplo ilustrativo, no es un resultado de cliente.' },
+}[locale];
+const assisted = [
+  { label: t.input, type: 'input', code: 'INPUT' }, { label: t.rules, type: 'rule', code: '01 / RULES' },
+  { label: t.ai, type: 'ai', code: '02 / AI' }, { label: t.check, type: 'rule', code: '03 / CHECK' },
+  { label: t.review, type: 'human', code: '04 / HUMAN' }, { label: t.output, type: 'export', code: 'OUTPUT' },
+];
+const manual = [{ label: t.input, type: 'input', code: 'INPUT' }, { label: t.manual, type: 'manual', code: 'MANUAL' }, { label: t.decision, type: 'human', code: 'HUMAN' }];
 ---
-<figure class="rounded-2xl border border-border bg-surface/70 p-5 sm:p-8">
-  <div class="grid gap-8 xl:grid-cols-2">
-    <div><h3 class="font-display text-xl font-semibold text-white">{item.before}</h3><ol class="mt-5 flex flex-wrap gap-2">{item.first.map((label) => <li class="flow-node rounded-lg border border-border bg-primary px-4 py-3 text-sm text-secondary">{label}</li>)}</ol></div>
-    <div><h3 class="font-display text-xl font-semibold text-white">{item.after}</h3><ol class="mt-5 flex flex-wrap gap-2">{item.second.map((label) => <li class="flow-node rounded-lg border border-accent bg-primary px-4 py-3 text-sm text-accent">{label}</li>)}</ol><p class="mt-4 text-sm text-secondary">{item.exception}</p></div>
+<figure class:list={['workflow-map', { compact }]} aria-label={t.title}>
+  <div class="wf-head"><span class="wf-kicker">WORKFLOW / 01</span><strong>{t.title}</strong></div>
+  <div class="wf-lanes">
+    <div class="wf-lane wf-before"><span class="wf-lane-title">{t.before}</span><div class="wf-flow">
+      {manual.map((node) => <div class="wf-step"><div class={`wf-node wf-${node.type}`}><small>{node.code}</small><span>{node.label}</span></div></div>)}
+    </div></div>
+    <div class="wf-lane wf-after"><span class="wf-lane-title">{t.after}</span><div class="wf-flow">
+      {assisted.map((node) => <div class="wf-step"><div class={`wf-node wf-${node.type}`}><small>{node.code}</small><span>{node.label}</span></div></div>)}
+    </div><div class="wf-branch" aria-label={t.exception + ': ' + t.fallback}><span>↳ {t.exception}</span><i aria-hidden="true"></i><span>{t.fallback} ↗</span></div></div>
   </div>
-  <figcaption class="mt-6 border-t border-border pt-4 text-xs text-low">{item.note}</figcaption>
+  <figcaption class="wf-caption"><span class="wf-legend"><i class="rule"></i>{t.legendRules}</span><span class="wf-legend"><i class="ai"></i>{t.legendAi}</span><span class="wf-legend"><i class="human"></i>{t.legendHuman}</span><span class="wf-note">{t.note}</span></figcaption>
 </figure>
 <style>
-  .flow-node { animation: flow-in .45s ease both; }
-  @keyframes flow-in { from { opacity: 0; transform: translateY(8px); } }
-  @media (prefers-reduced-motion: reduce) { .flow-node { animation: none; } }
+  .workflow-map{--wf-line:#657389;background:#10141c;border:1px solid #354050;border-radius:20px;overflow:hidden;color:#f5f7fb;box-shadow:0 24px 55px #0005}
+  .wf-head{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #303a47;background:#151c27}
+  .wf-head strong{font:600 .94rem var(--font-display)}.wf-kicker,.wf-node small{font:.61rem var(--font-mono);letter-spacing:.13em;color:#aab7ca}
+  .wf-lanes{padding:20px;display:grid;gap:16px}.wf-lane{border:1px solid #303b49;border-radius:14px;padding:17px;background:#141a23}.wf-before{opacity:.74}
+  .wf-lane-title{display:block;color:#aebbd0;font:600 .7rem var(--font-mono);text-transform:uppercase;letter-spacing:.13em;margin-bottom:16px}
+  .wf-flow{display:flex;align-items:stretch;gap:14px;min-width:0}.wf-step{flex:1;min-width:0;position:relative;display:flex}.wf-step:not(:last-child):after{content:'→';position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--wf-line);font-weight:700}.wf-after .wf-step:not(:last-child):after{animation:flow-pulse 4.8s ease-in-out infinite}.wf-after .wf-step:nth-child(2):after{animation-delay:.6s}.wf-after .wf-step:nth-child(3):after{animation-delay:1.2s}.wf-after .wf-step:nth-child(4):after{animation-delay:1.8s}.wf-after .wf-step:nth-child(5):after{animation-delay:2.4s}.wf-node{width:100%;min-width:0;border:1px solid #475265;background:#1a2532;border-radius:10px;padding:12px 9px;display:flex;flex-direction:column;gap:7px;justify-content:center;text-align:center;line-height:1.28;font-size:.82rem;font-weight:600;position:relative;z-index:1}.wf-node small{font-size:.57rem}.wf-rule{border-color:#5b91a8;background:#18303a}.wf-ai{border-color:#ab9be8;background:#2c2744}.wf-human{border-color:#d6b87f;background:#3a3127}.wf-export{border-color:#76b99d;background:#1b352d}.wf-manual{border-style:dashed}
+  .wf-after .wf-step:not(:last-child):before{content:'';position:absolute;right:-4px;top:50%;width:4px;height:4px;border-radius:50%;background:#c9e6f4;z-index:2;animation:data-move 4.8s ease-in-out infinite}.wf-after .wf-step:nth-child(2):before{animation-delay:.6s}.wf-after .wf-step:nth-child(3):before{animation-delay:1.2s}.wf-after .wf-step:nth-child(4):before{animation-delay:1.8s}.wf-after .wf-step:nth-child(5):before{animation-delay:2.4s}
+  @keyframes flow-pulse{0%,55%,100%{opacity:.42}15%,35%{opacity:1;color:#e0e9fa}}
+  @keyframes data-move{0%,50%,100%{opacity:0;transform:translate(0,-50%)}18%{opacity:1}32%{opacity:1;transform:translate(10px,-50%)}}
+  .wf-branch{display:flex;align-items:center;gap:10px;margin:17px 3px 0 46%;color:#e2bf8d;font-size:.69rem;line-height:1.3}.wf-branch span{max-width:130px}.wf-branch i{flex:1;height:1px;border-top:1px dashed #b89668}
+  .wf-caption{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;border-top:1px solid #303a47;padding:14px 20px;font-size:.68rem;color:#bac5d3}.wf-legend{display:inline-flex;align-items:center;gap:6px}.wf-legend i{width:9px;height:9px;border-radius:3px}.wf-legend .rule{background:#5b91a8}.wf-legend .ai{background:#ab9be8}.wf-legend .human{background:#d6b87f}.wf-note{margin-left:auto;color:#99a7b9}
+  @media(max-width:850px){.wf-flow{flex-direction:column;gap:19px}.wf-step:not(:last-child):after{content:'↓';right:50%;top:auto;bottom:-19px;transform:translateX(50%)}.wf-after .wf-step:not(:last-child):before{display:none}.wf-branch{margin:18px 0 0;justify-content:center}.wf-branch i{max-width:60px}.wf-before .wf-flow{flex-direction:row;gap:14px}.wf-before .wf-step:not(:last-child):after{content:'→';right:-13px;top:50%;bottom:auto;transform:translateY(-50%)}}
+  @media(max-width:520px){.wf-head{align-items:flex-start;flex-direction:column}.wf-lanes{padding:12px}.wf-lane{padding:13px}.wf-before .wf-flow{flex-direction:column;gap:19px}.wf-before .wf-step:not(:last-child):after{content:'↓';right:50%;top:auto;bottom:-19px;transform:translateX(50%)}.wf-note{margin-left:0;width:100%}}
+  @media(prefers-reduced-motion:reduce){.wf-after .wf-step:not(:last-child):after{animation:none;opacity:1}.wf-after .wf-step:not(:last-child):before{animation:none;display:none}}
 </style>

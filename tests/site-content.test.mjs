@@ -23,9 +23,11 @@ test('commercial copy uses validated prices and no newsletter service step', asy
   const services = await read('src/components/pages/ServicesIndexView.astro');
   const pricing = await read('src/config/commercialPricing.ts');
   const content = await Promise.all(['fr', 'en', 'es'].map((locale) => read(`src/config/services/content/${locale}.ts`)));
-  assert.match(index, /Four ways/);
-  assert.match(index, /Quatre façons/);
-  assert.match(index, /Cuatro formas/);
+  assert.match(index, /AI Audit, Coaching/);
+  assert.match(index, /Audit IA, coaching/);
+  assert.match(index, /Auditoría de IA, coaching/);
+  assert.match(services, /catalogue\.map/);
+  assert.match(services, /--ladder-count/);
   assert.match(index, /350 .*half-day|350 .*demi-journée|350 .*medio día/);
   assert.match(pricing, /aiClarityDayFromCents: 75000/);
   assert.doesNotMatch(services, /ai-web-development-newsletter.*map/);

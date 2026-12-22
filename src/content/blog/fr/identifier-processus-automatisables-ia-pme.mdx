@@ -6,7 +6,10 @@ publishedAt: 2026-12-22
 tags: ["IA", "PME", "Automatisation", "Processus métier"]
 language: fr
 category: "ai-agents"
+coverImage: "/blog-covers/process-map.svg"
 ---
+
+import EditorialDiagram from '../../../components/diagrams/EditorialDiagram.astro';
 
 Une équipe copie chaque semaine des demandes reçues par email dans un tableau. Elle corrige les noms de produits, cherche des pièces jointes, relance les dossiers incomplets et transmet les cas particuliers à un responsable. La tentation est d’appeler tout cela « automatisable par IA ». En réalité, chaque étape demande une réponse différente.
 
@@ -19,6 +22,8 @@ En travaillant sur Schedularrr, j’ai retrouvé un problème que je connaissais
 J’ai observé une situation comparable sur un prototype de gestion de roulements pour une équipe soumise à des contraintes métier complexes. Les utilisateurs avaient créé leur propre fichier Excel pour compléter l’outil existant et mieux voir les ressources. Ce prototype et cette équipe restent anonymisés ; je n’en déduis aucun gain mesuré. Avant de proposer une automatisation, je cherche pourquoi ce fichier existe, ce qu’il rend possible et où il atteint ses limites.
 
 Posez ensuite cinq questions :
+
+<EditorialDiagram kind="workflow" locale="fr" />
 
 1. La tâche se répète-t-elle avec une entrée et une sortie identifiables ?
 2. Les règles sont-elles explicites et stables ?
