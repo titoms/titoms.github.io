@@ -1,21 +1,23 @@
 # Cloudflare Workers Static Assets Deployment
 
-The target architecture is an Astro static build served by a Cloudflare Worker with Static Assets. The Worker owns `/api/*`, including `/api/health`, `/api/newsletter/subscribe` and `/api/contact/diagnostic`. This document describes the target and preproduction checks; it does not mean the production domain already uses that Worker.
+Astro builds static assets for the existing `fullstackchris` Worker. Its `src/worker.ts` owns `/api/*`, including `/api/health`, `/api/newsletter/subscribe` and `/api/contact/diagnostic`. Do not create another Worker.
 
 ## Routing verified on 22 December 2026
 
-| Host / path | Current observation | Target after manual cutover |
+| Host / path | Observation on 22 December 2026 |
 | --- | --- | --- |
-| `titoms.github.io/*` | GitHub Pages static site; `/api/health` returns 404 | Static fallback only; no Worker API |
-| `fullstackchris.dev/` | Cloudflare-proxied page, HTTP 200 | Worker Static Assets |
-| `fullstackchris.dev/api/health` | HTTP 404 | Worker returns `{ "ok": true, "service": "fullstackchris-api" }` |
-| Documented `*.workers.dev/api/health` URL | HTTP 404 | Confirm the actual preview hostname and deployment before using it |
+| `titoms.github.io/*` | GitHub Pages static site; no Worker API |
+| `fullstackchris.dev/` and `/api/health` | HTTP 200; health returns the `fullstackchris-api` signature |
+| Branch alias `feat-fsc-business-2027-1-fullstackchris.christophe-crognier.workers.dev` | HTTP 200 for pages and `/api/health`; points to a branch Worker version, not a separate Worker |
+| Version URL `e3a40e97-fullstackchris.christophe-crognier.workers.dev` | HTTP 200 for pages and `/api/health`; version `e3a40e97-6fd7-4605-9506-4731660006da` |
 
-GitHub Pages reports `cname: null` via its API. Cloudflare response headers alone do not identify the upstream for `fullstackchris.dev`; the 404 on `/api/health` establishes that the expected Worker API is not active there. The GitHub Actions Pages workflow deploys on a push to `main` or manual dispatch. The PR validation workflow only tests and builds. Neither a branch push nor this Draft PR deploys the Worker. `wrangler.jsonc` sends `/api/*` to `src/worker.ts` first, then uses `env.ASSETS.fetch` for other paths. GitHub Pages cannot serve that API; the diagnostic form uses a same-origin `/api/contact/diagnostic` request and will work only on a host routed to the configured Worker.
+The production hostname currently serves a matching Worker health response. `wrangler.jsonc` sends `/api/*` to `src/worker.ts` first, then serves other paths from `env.ASSETS`. The Cloudflare GitHub integration built PR head `4304308613f4b6f49869bfa656de31fe0edea3c2` and uploaded version `e3a40e97-6fd7-4605-9506-4731660006da`; that version was not deployed to production during this review. A push to the feature branch can upload another version automatically. GitHub Actions Pages deploys on `main` or manual dispatch. Confirm the production branch and branch build settings in the Cloudflare dashboard before publication.
+
+**Version URLs can use production bindings and external services.** An alias or version URL is suitable for read-only checks and rejected-input tests, but real contact or newsletter submissions require deliberately isolated/test credentials and an authorised recipient. Do not send live test traffic merely because the URL says preview.
 
 ## Diagnostic form build and runtime configuration
 
-`PUBLIC_TURNSTILE_SITE_KEY` is a public **build-time** value. Set it in the Cloudflare build environment for every build that includes the diagnostic page. GitHub Actions reads the repository variable `PUBLIC_TURNSTILE_SITE_KEY` in both `validate.yml` and `static.yml`; the variable was absent at the time of this review. A missing value leaves the form disabled. Do not put the private key in a `PUBLIC_` variable. The Turnstile widget must allow the exact hostname used for each test, including the preview hostname; use a separate test widget if needed.
+`PUBLIC_TURNSTILE_SITE_KEY` is a public **build-time** value. Set it in the Cloudflare GitHub build environment for the branch and production builds. GitHub Actions also reads the repository variable in `validate.yml` and `static.yml`. The current branch version has no rendered widget or public site key, so its form is disabled. A runtime Worker variable cannot fix an already built page. Keep `TURNSTILE_SECRET_KEY` private. The widget must allow the exact hostname used for each test; a dedicated test widget is preferable.
 
 Set these **runtime** Worker values in the intended environment, without committing their values:
 
@@ -23,24 +25,24 @@ Set these **runtime** Worker values in the intended environment, without committ
 | --- | --- | --- |
 | `TURNSTILE_SECRET_KEY` | Secret | Server-side Siteverify; response hostname must match the request hostname |
 | `RESEND_API_KEY` | Secret | Send the diagnostic email via Resend |
-| `EMAIL_FROM` | Variable | Sender on a domain verified in Resend |
-| `ADMIN_EMAIL` | Variable or secret | Destination for requests |
+| `EMAIL_FROM` | Nonsecret Wrangler variable | Sender on a domain verified in Resend |
+| `ADMIN_EMAIL` | Secret | Destination for requests |
 | `CONTACT_RATE_LIMITER` | Wrangler binding | Five requests per 60 seconds per IP, as declared in `wrangler.jsonc` |
 
-The Worker currently lists only the Beehiiv secrets. `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY` were **not** present in `wrangler secret list` on 22 December 2026. Runtime `EMAIL_FROM`, `ADMIN_EMAIL`, Cloudflare build variables, the Turnstile widget's hostname list and Resend domain verification could not be confirmed through the read-only checks. Configure and verify them in the target Cloudflare/Resend dashboards before testing the form. Never paste key values into PR comments or test logs.
+The branch version has `ADMIN_EMAIL`, Beehiiv, Resend and Turnstile secret bindings plus `CONTACT_RATE_LIMITER`. It lacks `EMAIL_FROM`: an invalid-token contact request returns HTTP 503 before Turnstile verification. The local `wrangler.jsonc` now declares `EMAIL_FROM` and `keep_vars: true`; neither change reaches a remote version until the branch is built and uploaded again. `keep_vars` retains dashboard plaintext variables during Wrangler uploads; Worker secrets not included in the config remain preserved. Verify binding **names and types** after upload. The sender domain's Resend verification and Turnstile hostname list still require dashboard confirmation. Never paste secret values into PR comments or logs.
 
 The contact route rejects missing configuration, invalid or expired Turnstile tokens, hostname mismatch and rate-limit failures. `EMAIL_FROM` is required; the contact form will return 503 if it is absent. `src/server/lib/mailer.ts` sends to `https://api.resend.com/emails` only after successful verification. The page's CSP allows the Turnstile script/frame and the form sends to its own origin.
 
 ## Preproduction checklist (manual; no production DNS change)
 
-1. Confirm the intended Cloudflare Worker/environment and actual preview URL. Inspect that the latest build includes `dist/diagnostic-ia/index.html` and the public site key. Keep production DNS unchanged.
-2. Add the public site key to the Cloudflare **build** environment and GitHub Actions repository variable if the Pages build must render the widget. Add the matching private key as a Worker secret in the preview environment. Confirm the widget permits the preview hostname.
-3. Configure `RESEND_API_KEY`, `EMAIL_FROM` and `ADMIN_EMAIL` for preview. Verify the sender domain in Resend; use an authorised test recipient. Confirm `CONTACT_RATE_LIMITER` is bound. Do not reuse production credentials unless intended.
+1. In Workers & Pages > `fullstackchris` > Settings > Builds, confirm the production branch, branch preview/upload command and build-time `PUBLIC_TURNSTILE_SITE_KEY`. Keep DNS unchanged. A feature push must upload a version only, never deploy it to production.
+2. Set the public site key in the Cloudflare **build** environment and GitHub Actions repository variable if the Pages build must render the widget. Confirm the matching private secret and allowed preview hostname in Turnstile.
+3. Upload the reviewed branch as a version of the existing Worker. Confirm `EMAIL_FROM`, `CONTACT_RATE_LIMITER` and the required secret binding names on that version; verify the sender domain in Resend. Do not print secret values.
 4. On the preview URL, request `/api/health` and expect HTTP 200 with the JSON shown below. Request `/fr/diagnostic-ia/`, `/diagnostic-ia/` and `/es/diagnostic-ia/`; confirm the widget loads without CSP errors.
-5. Submit an authorised test request. Confirm one email arrives at `ADMIN_EMAIL` with the expected sender and no sensitive information in logs. Try a missing, invalid and expired token, a mismatched hostname, a Siteverify network failure and more than five requests per minute; verify the documented 400/403/502/429 responses and no email on failure. Use isolated test credentials and data.
-6. Check static pages, assets, canonical/hreflang, sitemap, newsletter, redirects and API responses on preview. Only after human review and a separate go-live decision should the domain be routed to the Worker. Do not run `cf:deploy` or change DNS as part of this PR.
+5. With a dedicated test widget, isolated Resend/Beehiiv credentials and an authorised recipient, submit one fictitious request and verify its receipt. Test missing, invalid and expired tokens, hostname mismatch, Siteverify network failure and rate limit; expect 400/403/502/429 as applicable and no email on failure. Unit tests cover these cases without external calls.
+6. Check static pages, assets, canonical/hreflang, sitemap, newsletter, redirects and API responses on the branch URL. Record the currently deployed version ID immediately before a production deployment so it can be restored. Do not run `cf:deploy`, merge or change DNS as part of this PR.
 
-Do not deploy from this document until the Cloudflare temporary URL has been tested. Keep GitHub Pages active during the migration.
+The current branch URL shares production Worker resources. Do not use it for successful external-service tests until test isolation is confirmed.
 
 ## Cloudflare setup
 
@@ -116,11 +118,15 @@ For local Worker development:
 2. Fill real values locally.
 3. Keep `.dev.vars` uncommitted.
 
-Required variables:
+Required local Worker values for all API routes:
 
 ```text
 BEEHIIV_API_KEY
 BEEHIIV_PUBLICATION_ID
+TURNSTILE_SECRET_KEY
+RESEND_API_KEY
+ADMIN_EMAIL
+EMAIL_FROM
 ```
 
 Optional variables:
@@ -131,7 +137,7 @@ DEBUG_BEEHIIV=true
 BEEHIIV_CUSTOM_FIELDS_ENABLED=true
 ```
 
-For Cloudflare, add these as Worker secrets/environment variables:
+For Cloudflare, retain these Worker secrets and optional variables:
 
 ```text
 BEEHIIV_API_KEY
@@ -139,6 +145,9 @@ BEEHIIV_PUBLICATION_ID
 BEEHIIV_API_BASE_URL
 DEBUG_BEEHIIV
 BEEHIIV_CUSTOM_FIELDS_ENABLED
+TURNSTILE_SECRET_KEY
+RESEND_API_KEY
+ADMIN_EMAIL
 ```
 
 Do not use `PUBLIC_` prefixes for beehiiv values. `PUBLIC_` Astro variables are bundled into frontend code.
@@ -211,18 +220,18 @@ beehiiv discards custom fields that do not already exist in the publication. The
 
 ## PowerShell smoke tests
 
-Use the deployed temporary Worker URL first. These commands are safe to run from PowerShell and do not expose secrets.
+Use the branch alias for read-only checks and rejected-input tests. Replace the hostname with the alias shown on the current PR build; never paste secret values into commands or logs.
 
 ```powershell
-Invoke-RestMethod -Uri "https://fullstackchris.christophe-crognier.workers.dev/api/health" -Method GET
+Invoke-RestMethod -Uri "https://feat-fsc-business-2027-1-fullstackchris.christophe-crognier.workers.dev/api/health" -Method GET
 ```
 
 ```powershell
-Invoke-RestMethod -Uri "https://fullstackchris.christophe-crognier.workers.dev/api/newsletter/debug-config" -Method GET
+Invoke-RestMethod -Uri "https://feat-fsc-business-2027-1-fullstackchris.christophe-crognier.workers.dev/api/newsletter/debug-config" -Method GET
 ```
 
 ```powershell
-Invoke-RestMethod -Uri "https://fullstackchris.christophe-crognier.workers.dev/api/newsletter/subscribe" -Method POST -ContentType "application/json" -Body '{"email":"test@example.com","source":"cloudflare-test","interest":"AI workflows","honeypot":""}'
+Invoke-RestMethod -Uri "https://feat-fsc-business-2027-1-fullstackchris.christophe-crognier.workers.dev/api/newsletter/subscribe" -Method POST -ContentType "application/json" -Body '{"email":"invalid","source":"preproduction-rejection-test","interest":"AI workflows","honeypot":""}'
 ```
 
 When `DEBUG_BEEHIIV=true`, a failing subscription response may include:
@@ -240,22 +249,11 @@ When `DEBUG_BEEHIIV=true`, a failing subscription response may include:
 
 If debug mode is disabled, the public frontend response remains generic.
 
-## Domain migration
+## Production release and rollback
 
-Keep GitHub Pages active during testing.
+The production hostname already returns the Worker health signature. Do not alter DNS for this PR. Before a later, separately approved production release, record the active Worker version ID and current deployment percentage from Cloudflare Deployments. Confirm the new version is the reviewed PR commit and that build-time Turnstile configuration is present. Deploy that version only after approval.
 
-Test on the Cloudflare temporary domain first. Do not change DNS until:
-
-- Homepage works.
-- Images work.
-- Legal pages work.
-- `/api/health` works.
-- Newsletter endpoint works with a test email.
-- No beehiiv API key appears in built frontend files.
-
-Only then connect `fullstackchris.dev` to Cloudflare.
-
-After the migration is complete, remove the custom domain from GitHub Pages so both platforms do not compete for the same hostname.
+If the release fails, use Workers & Pages > `fullstackchris` > Deployments to restore the recorded previous version, or use `pnpm exec wrangler rollback` after checking its target and confirmation prompt. Verify `/api/health`, key pages, contact availability and newsletter after rollback. A Worker rollback does not revert external emails, Beehiiv subscriptions, secrets, DNS or data migrations. Disable automatic production builds temporarily if they would immediately redeploy the failed commit, then investigate in a new branch.
 
 ## Image checks
 
